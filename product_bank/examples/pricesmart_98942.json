@@ -1,0 +1,42 @@
+{
+  "file_id": "pricesmart-98942-nutrition-label",
+  "file_name": "Dairy_98942_05.jpg",
+  "public_source_url": "https://d31f1ehqijlcua.cloudfront.net/n/d/a/8/5/da851dd243444e940b352f30141520e913050454_Dairy_98942_05.jpg",
+  "label": {
+    "name": "Yogurt Griego Vainilla",
+    "brand": "Member's Selection",
+    "presentation": "907 g / 2 lb",
+    "net_amount": 907,
+    "net_unit": "g",
+    "portion_group_id": "lacteo",
+    "serving_amount": 170,
+    "serving_unit": "g",
+    "serving_description": "3/4 taza (170 g)",
+    "servings_per_package": 5,
+    "servings_per_package_approximate": true,
+    "daily_value_reference": "FDA (Estados Unidos), 2016, basado en 2000 kcal al día.",
+    "panels": [
+      {
+        "basis": "per_serving",
+        "nutrients": [
+          {"code": "energy", "amount": 503, "unit": "kJ"},
+          {"code": "energy", "amount": 120, "unit": "kcal"},
+          {"code": "total_fat", "amount": 0, "unit": "g", "daily_value_percent": 0},
+          {"code": "saturated_fat", "amount": 0, "unit": "g", "daily_value_percent": 0},
+          {"code": "trans_fat", "amount": 0, "unit": "g"},
+          {"code": "cholesterol", "amount": 5, "unit": "mg", "daily_value_percent": 2},
+          {"code": "sodium", "amount": 45, "unit": "mg", "daily_value_percent": 2},
+          {"code": "carbohydrates", "amount": 16, "unit": "g", "daily_value_percent": 6},
+          {"code": "fiber", "amount": 0, "unit": "g", "daily_value_percent": 0},
+          {"code": "total_sugars", "amount": 12, "unit": "g"},
+          {"code": "added_sugars", "amount": 8, "unit": "g", "daily_value_percent": 16},
+          {"code": "protein", "amount": 14, "unit": "g"},
+          {"code": "other", "other_name": "Vitamina D", "amount": 0, "unit": "µg", "daily_value_percent": 0},
+          {"code": "other", "other_name": "Calcio", "amount": 150, "unit": "mg", "daily_value_percent": 10},
+          {"code": "other", "other_name": "Hierro", "amount": 0, "unit": "mg", "daily_value_percent": 0},
+          {"code": "other", "other_name": "Potasio", "amount": 190, "unit": "mg", "daily_value_percent": 4}
+        ]
+      }
+    ]
+  }
+}

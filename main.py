@@ -6,6 +6,20 @@ from fastapi import FastAPI
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
+from meal_plans.catalog import get_meal_plan_targets, initialize_meal_plans
+from meal_plans.pdf_import import import_meal_plan_pdf, read_meal_plan_pdf
+from portion_bank.catalog import (
+    get_portion_exchange_graph,
+    initialize_catalog,
+    search_portion_bank,
+)
+from product_bank.catalog import (
+    get_product_nutrition,
+    import_product_label,
+    initialize_product_bank,
+    search_products,
+)
+
 
 class FruitResult(TypedDict):
     success: bool
@@ -15,6 +29,20 @@ class FruitResult(TypedDict):
 
 mcp = FastMCP(
     "Nutrition MCP",
+    instructions=(
+        "Usa import_product_label solo si la persona pide explícitamente guardar "
+        "una etiqueta nutricional nueva, indica el nombre del producto y adjunta "
+        "una foto. Para recetas, lecturas de etiquetas y cálculos, usa las herramientas "
+        "de consulta sin guardar productos. Para armar una comida según un plan, "
+        "consulta get_meal_plan_targets para el tiempo y la versión solicitados. "
+        "Usa sus kcal declaradas en el PDF cuando estén disponibles y menciona su origen. "
+        "Si faltan kcal declaradas, usa las calculadas a partir de las porciones cuando "
+        "el cálculo esté completo. Si falta una porción, pide aclararla. Para "
+        "proponer una comida consulta search_portion_bank y los productos registrados "
+        "cuando correspondan. Muestra cantidades y distingue la meta del plan de las "
+        "kcal estimadas de la receta. Para un plan PDF adjunto, usa read_meal_plan_pdf y "
+        "llama a import_meal_plan_pdf solo si la persona pidió explícitamente guardarlo."
+    ),
     streamable_http_path="/mcp",
     stateless_http=True,
     json_response=True,
@@ -39,8 +67,43 @@ async def receive_fruits(fruits: list[str]) -> FruitResult:
     return last_result
 
 
+catalog_annotations = ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=False,
+)
+mcp.add_tool(search_portion_bank, annotations=catalog_annotations)
+mcp.add_tool(get_portion_exchange_graph, annotations=catalog_annotations)
+mcp.add_tool(get_meal_plan_targets, annotations=catalog_annotations)
+mcp.add_tool(
+    read_meal_plan_pdf,
+    annotations=catalog_annotations,
+    meta={"openai/fileParams": ["pdf"]},
+)
+mcp.add_tool(
+    import_meal_plan_pdf,
+    annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
+    ),
+    meta={"openai/fileParams": ["pdf"]},
+)
+mcp.add_tool(search_products, annotations=catalog_annotations)
+mcp.add_tool(get_product_nutrition, annotations=catalog_annotations)
+mcp.add_tool(
+    import_product_label,
+    annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
+    ),
+    meta={"openai/fileParams": ["photo"]},
+)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    initialize_catalog()
+    initialize_product_bank()
+    initialize_meal_plans()
     async with mcp.session_manager.run():
         yield
 

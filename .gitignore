@@ -4,3 +4,7 @@ __pycache__/
 .env
 .env.*
 .DS_Store
+*.[Pp][Dd][Ff]
+*.sqlite3
+*.sqlite3-*
+/portion_bank/data/
