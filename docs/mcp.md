@@ -6,6 +6,12 @@ previa y confirma explícitamente si quieres guardar un plan, una etiqueta o una
 receta. ChatGPT conserva los identificadores y las huellas de la vista previa
 para completar el guardado.
 
+## Ayuda en ChatGPT
+
+Pide «¿Qué puede hacer Nutrition MCP? Muéstrame la guía». La herramienta de
+solo lectura `get_nutrition_help` devuelve todas las capacidades registradas,
+sus argumentos y ejemplos de uso.
+
 ## Porciones e intercambios
 
 | Herramienta | Uso | Ejemplo en ChatGPT |

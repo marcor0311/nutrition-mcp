@@ -8,6 +8,7 @@ from mcp.types import ToolAnnotations
 
 from meal_plans.catalog import get_meal_plan_targets, initialize_meal_plans
 from meal_plans.pdf_import import import_meal_plan_pdf, read_meal_plan_pdf
+from nutrition_help.catalog import HelpGuide, build_help_guide
 from portion_bank.catalog import (
     get_portion_exchange_graph,
     initialize_catalog,
@@ -38,6 +39,7 @@ class FruitResult(TypedDict):
 mcp = FastMCP(
     "Nutrition MCP",
     instructions=(
+        "Si la persona pide ayuda, ejemplos o qué puede hacer Nutrition MCP, usa get_nutrition_help. "
         "Si adjuntan una foto de etiqueta, usa scan_product_label y muestra la lectura y dudas. "
         "Usa register_scanned_product_label solo después de que la persona revise el resultado, "
         "confirme explícitamente que quiere guardarlo e identifique el producto. Si corrige los datos, "
@@ -83,6 +85,14 @@ catalog_annotations = ToolAnnotations(
     idempotentHint=True,
     openWorldHint=False,
 )
+
+
+@mcp.tool(title="Guía de Nutrition MCP", annotations=catalog_annotations)
+async def get_nutrition_help() -> HelpGuide:
+    """Muestra todas las capacidades y ejemplos para usar Nutrition MCP en ChatGPT."""
+    return build_help_guide(await mcp.list_tools())
+
+
 mcp.add_tool(search_portion_bank, annotations=catalog_annotations)
 mcp.add_tool(get_portion_exchange_graph, annotations=catalog_annotations)
 mcp.add_tool(get_meal_plan_targets, annotations=catalog_annotations)
