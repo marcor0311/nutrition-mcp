@@ -12,6 +12,13 @@ Pide «¿Qué puede hacer Nutrition MCP? Muéstrame la guía». La herramienta d
 solo lectura `get_nutrition_help` devuelve todas las capacidades registradas,
 sus argumentos y ejemplos de uso.
 
+En clientes compatibles con MCP Apps, la ayuda se muestra como una tarjeta
+interactiva dentro del chat. Puedes buscar por nombre o función, filtrar por
+categoría y abrir una herramienta para ver su ejemplo. La misma información
+está disponible como resultado de la herramienta para clientes de texto.
+Después de actualizar el servidor, refresca las herramientas del plugin para
+descubrir la guía. [Actualizar herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata) · [MCP Apps en ChatGPT](https://developers.openai.com/plugins/build/chatgpt-ui)
+
 ## Porciones e intercambios
 
 | Herramienta | Uso | Ejemplo en ChatGPT |

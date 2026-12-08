@@ -1,9 +1,11 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import TypedDict
 
 from fastapi import FastAPI
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.resources import FileResource
 from mcp.types import ToolAnnotations
 
 from meal_plans.catalog import get_meal_plan_targets, initialize_meal_plans
@@ -87,7 +89,22 @@ catalog_annotations = ToolAnnotations(
 )
 
 
-@mcp.tool(title="Guía de Nutrition MCP", annotations=catalog_annotations)
+HELP_RESOURCE_URI = "ui://nutrition-mcp/help-v1.html"
+mcp.add_resource(FileResource(
+    uri=HELP_RESOURCE_URI,
+    name="nutrition-help",
+    title="Guía de Nutrition MCP",
+    path=Path(__file__).with_name("nutrition_help") / "guide.html",
+    mime_type="text/html;profile=mcp-app",
+    meta={"ui": {"prefersBorder": True}},
+))
+
+
+@mcp.tool(
+    title="Guía de Nutrition MCP",
+    annotations=catalog_annotations,
+    meta={"ui": {"resourceUri": HELP_RESOURCE_URI}},
+)
 async def get_nutrition_help() -> HelpGuide:
     """Muestra todas las capacidades y ejemplos para usar Nutrition MCP en ChatGPT."""
     return build_help_guide(await mcp.list_tools())
