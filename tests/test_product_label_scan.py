@@ -4,13 +4,13 @@ import sqlite3
 import unittest
 from contextlib import closing
 from pathlib import Path
+from runpy import run_module
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
 import httpx
 from fastapi.testclient import TestClient
 
-from main import app
 from portion_bank.catalog import initialize_catalog
 from product_bank.catalog import get_product_nutrition, initialize_product_bank
 from product_bank.label_image import download_label_image, read_label_text
@@ -102,6 +102,7 @@ class ScanMCPTests(unittest.TestCase):
             self.assertIsNone(result["label"]["source_sha256"])
 
     def test_preview_and_confirmation_over_streamable_http(self):
+        app = run_module("main", run_name="product_scan_test_app")["app"]
         with TemporaryDirectory() as tmp:
             db_path = str(Path(tmp) / "portions.sqlite3")
             with (
