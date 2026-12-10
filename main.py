@@ -13,13 +13,13 @@ from portion_bank.catalog import (
     initialize_catalog,
     search_portion_bank,
 )
+from product_bank.scan_tools import register_scanned_product_label, scan_product_label
 from product_bank.catalog import (
     get_product_nutrition,
     import_product_label,
     initialize_product_bank,
     search_products,
 )
-from product_bank.scan_tools import register_scanned_product_label, scan_product_label
 
 
 class FruitResult(TypedDict):

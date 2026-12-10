@@ -91,11 +91,15 @@ flowchart LR
 
 El banco guarda productos y etiquetas en el mismo archivo SQLite. Cada producto puede vincularse a un grupo del banco de porciones. Los cálculos de producto usan los valores de su etiqueta.
 
+- `scan_product_label` lee una foto JPEG, PNG o WebP con OCR local y muestra las cantidades, la ración, sus unidades y cualquier duda. El escaneo deja la base intacta.
+- `register_scanned_product_label` guarda la lectura después de que la persona la revise, confirme que quiere guardarla e indique el producto. Envía el mismo adjunto, `scan_fingerprint` y `user_confirmed_registration: true`. La herramienta repite el escaneo y verifica la huella. Repetir los mismos bytes devuelve el registro existente.
 - `import_product_label` guarda una foto transcrita cuando la persona solicita explícitamente registrar la etiqueta e indica el nombre del producto. La herramienta requiere `user_requested_registration: true`, el nombre y la foto. Una segunda llamada con el mismo archivo devuelve el registro existente.
 - `search_products` encuentra productos por nombre o marca y devuelve su `product_id`.
 - `get_product_nutrition` muestra la etiqueta registrada y, si recibe una cantidad y unidad, escala los nutrientes para esa cantidad. Admite `g`, `ml` y `serving`. Usa `panel_id` cuando hay varias preparaciones impresas.
 
 El esquema sigue las bases de declaración del RTCA 67.01.60:10 por ración, 100 g o 100 mL. Conserva kJ y kcal declaradas, los gramos de macronutrientes, el sodio y otros nutrientes con sus unidades, y los porcentajes de valor diario cuando aparecen. Las etiquetas pueden indicar su propio valor diario de referencia. [RTCA, secciones 5.1 y 5.2](https://www.comex.go.cr/media/3532/330_resolucion-no-277-2011.pdf)
+
+Para el OCR, instala Tesseract con inglés (`eng`) y español (`spa`). En macOS se pueden instalar ambos con `brew install tesseract tesseract-lang`. En Debian o Ubuntu, instala `tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa`. Verifica los idiomas con `tesseract --list-langs`. Adjunta una foto nítida y recortada a un solo panel. Revisa las cantidades en la foto antes de confirmar. Una lectura parcial conserva los datos legibles y señala los que faltan. Si el panel tiene varias columnas o necesitas corregir un dato, usa la transcripción explícita con `import_product_label`.
 
 Después de actualizar las herramientas del plugin, adjunta una foto en ChatGPT y escribe «Registra en Nutrition MCP una etiqueta nutricional nueva para Yogurt Griego Vainilla Member’s Selection de 907 g. Usa esta foto y muéstrame qué guardaste». Las consultas sobre recetas o cálculos usan el banco en modo de lectura. [Archivos como entrada de herramientas MCP](https://developers.openai.com/plugins/reference#define-file-inputs)
 
