@@ -41,7 +41,8 @@ mcp = FastMCP(
         "proponer una comida consulta search_portion_bank y los productos registrados "
         "cuando correspondan. Muestra cantidades y distingue la meta del plan de las "
         "kcal estimadas de la receta. Para un plan PDF adjunto, usa read_meal_plan_pdf y "
-        "llama a import_meal_plan_pdf solo si la persona pidió explícitamente guardarlo."
+        "muestra la vista previa y las dudas. Pregunta si la persona desea guardar esa vista "
+        "previa y espera una respuesta afirmativa nueva antes de llamar a import_meal_plan_pdf."
     ),
     streamable_http_path="/mcp",
     stateless_http=True,
