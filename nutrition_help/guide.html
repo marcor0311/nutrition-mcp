@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guía de Nutrition MCP</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --surface: light-dark(#fff, #222623);
+        --soft: light-dark(#f2f6f2, #29322c);
+        --line: light-dark(#d4ddd5, #45544a);
+        --ink: light-dark(#17261e, #f0f5f0);
+        --muted: light-dark(#475a4e, #b6c6ba);
+        --accent: light-dark(#215b41, #a1dfb8);
+        --selected: light-dark(#dff1e5, #263e31);
+        font: 14px/1.5 system-ui, sans-serif;
+      }
+      :root[data-theme="light"] { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); }
+      main { background: var(--surface); padding: clamp(12px, 3vw, 22px); }
+      h1, h2, p { margin: 0; }
+      h1 { font-size: clamp(1.3rem, 4vw, 1.65rem); line-height: 1.25; }
+      h2 { color: var(--accent); font-size: .92rem; margin-block: 0 6px; }
+      header { display: flex; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; }
+      #status { color: var(--muted); font-size: .9rem; }
+      #search { margin: 14px 0 8px; width: 100%; min-height: 40px; padding: .45rem .7rem;
+        background: var(--soft); border: 1px solid var(--line); border-radius: .65rem; }
+      input, button { font: inherit; color: inherit; }
+      nav { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 12px; }
+      button { padding: .3rem .7rem; min-height: 34px; background: var(--surface);
+        border: 1px solid var(--line); border-radius: .65rem; cursor: pointer; }
+      button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); font-weight: 600; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      #results { max-height: 360px; overflow: auto; overscroll-behavior: contain; padding: 4px 4px 4px 2px; }
+      section + section { margin-top: 12px; }
+      details { border: 1px solid var(--line); border-radius: .65rem; overflow: clip; }
+      details + details { margin-top: 5px; }
+      summary { cursor: pointer; padding: .55rem .65rem; }
+      summary:focus-visible { outline-offset: -2px; }
+      summary:hover { background: var(--soft); }
+      .tool-title { font-weight: 600; }
+      .mode { color: var(--muted); font-size: .78rem; margin-left: .55rem; white-space: nowrap; }
+      code { font-size: .88em; overflow-wrap: anywhere; color: var(--accent); }
+      .tool-content { display: grid; gap: .5rem; padding: .55rem .75rem .75rem;
+        border-top: 1px solid var(--line); }
+      .example { background: var(--soft); border-radius: .5rem; padding: .5rem .65rem; }
+      .note { font-size: .9rem; color: var(--muted); }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Guía de Nutrition MCP</h1>
+        <p id="status" role="status">Cargando herramientas…</p>
+      </header>
+      <div id="browser" hidden>
+        <label class="sr-only" for="search">Buscar herramientas</label>
+        <input id="search" type="search" placeholder="Busca por nombre o capacidad">
+        <nav aria-label="Categorías"></nav>
+        <div id="results" role="region" aria-label="Herramientas" tabindex="0"></div>
+      </div>
+    </main>
+    <script type="module">
+      const main = document.querySelector("main");
+      const status = document.querySelector("#status");
+      const browser = document.querySelector("#browser");
+      const search = document.querySelector("#search");
+      const categories = document.querySelector("nav");
+      const results = document.querySelector("#results");
+      const initializeId = "nutrition-help-init";
+      let guide;
+      let selectedGroup = "all";
+      let lastHeight = 0;
+      let resize;
+
+      const normalize = (text) =>
+        text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replaceAll("_", " ");
+
+      function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+      }
+
+      function renderTool(tool) {
+        const item = element("details");
+        const summary = element("summary");
+        summary.append(
+          element("span", tool.title, "tool-title"),
+          element("span", tool.read_only ? "Consulta" : "Escritura", "mode"),
+        );
+        const content = element("div", "", "tool-content");
+        content.append(element("code", tool.name), element("p", tool.description));
+        if (tool.example) content.append(element("p", `«${tool.example}»`, "example"));
+        if (tool.confirmation) content.append(element("p", tool.confirmation, "note"));
+        if (tool.arguments.length) {
+          const argumentsLine = element("p", "Argumentos", "note");
+          for (const arg of tool.arguments) {
+            argumentsLine.append(" ", element("code", arg.name));
+            if (arg.attachment) argumentsLine.append(" (adjunto)");
+            else if (arg.required) argumentsLine.append(" (obligatorio)");
+          }
+          content.append(argumentsLine);
+        }
+        item.append(summary, content);
+        return item;
+      }
+
+      function renderResults() {
+        const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+        const sections = [];
+        let shown = 0;
+        for (const group of guide.groups) {
+          if (selectedGroup !== "all" && selectedGroup !== group.id) continue;
+          const matches = group.tools.filter((tool) => {
+            const text = normalize([group.title, tool.name, tool.title, tool.description, tool.example].join(" "));
+            return terms.every((term) => text.includes(term));
+          });
+          if (!matches.length) continue;
+          const section = element("section");
+          section.append(element("h2", group.title), ...matches.map(renderTool));
+          sections.push(section);
+          shown += matches.length;
+        }
+        const total = `${guide.tool_count} herramientas`;
+        status.textContent = shown === guide.tool_count ? total : `${shown} de ${total}`;
+        results.replaceChildren(...sections);
+        if (!shown) results.append(element("p", "No se encontraron herramientas. Prueba otra búsqueda.", "note"));
+        results.scrollTop = 0;
+      }
+
+      function render(nextGuide) {
+        guide = nextGuide;
+        selectedGroup = "all";
+        const groupChoices = [{ id: "all", title: "Todas" }, ...guide.groups];
+        categories.replaceChildren(...groupChoices.map((group) => {
+          const button = element("button", group.title);
+          button.type = "button";
+          button.dataset.group = group.id;
+          button.setAttribute("aria-pressed", String(group.id === selectedGroup));
+          return button;
+        }));
+        browser.hidden = false;
+        renderResults();
+      }
+
+      function send(message) {
+        window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+      }
+
+      function updateTheme(context) {
+        if (context?.theme === "light" || context?.theme === "dark") {
+          document.documentElement.dataset.theme = context.theme;
+        }
+      }
+
+      function receive(event) {
+        if (event.source !== window.parent || event.data?.jsonrpc !== "2.0") return;
+        const message = event.data;
+        if (message.id === initializeId) {
+          if (message.error) {
+            status.textContent = "Pide a ChatGPT que muestre la guía en texto.";
+            return;
+          }
+          updateTheme(message.result?.hostContext);
+          send({ method: "ui/notifications/initialized", params: {} });
+          resize = new ResizeObserver(() => {
+            const height = Math.ceil(main.getBoundingClientRect().height);
+            if (height === lastHeight) return;
+            lastHeight = height;
+            send({ method: "ui/notifications/size-changed", params: { height } });
+          });
+          resize.observe(main);
+        } else if (message.method === "ui/notifications/tool-result") {
+          const data = message.params?.structuredContent;
+          if (Array.isArray(data?.groups)) render(data);
+          else status.textContent = "Pide a ChatGPT que muestre la guía en texto.";
+        } else if (message.method === "ui/notifications/host-context-changed") {
+          updateTheme(message.params);
+        } else if (message.method === "ui/notifications/tool-cancelled") {
+          status.textContent = "Se canceló la consulta de la guía.";
+        } else if (message.method === "ui/resource-teardown") {
+          resize?.disconnect();
+          send({ id: message.id, result: {} });
+          window.removeEventListener("message", receive);
+        }
+      }
+
+      categories.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-group]");
+        if (!button) return;
+        selectedGroup = button.dataset.group;
+        for (const choice of categories.querySelectorAll("button")) {
+          choice.setAttribute("aria-pressed", String(choice === button));
+        }
+        renderResults();
+      });
+      search.addEventListener("input", renderResults);
+
+      if (window.parent === window) {
+        status.textContent = "Abre la guía desde Nutrition MCP en ChatGPT.";
+      } else {
+        window.addEventListener("message", receive);
+        send({
+          id: initializeId,
+          method: "ui/initialize",
+          params: {
+            appInfo: { name: "nutrition-help", version: "1.0.0" },
+            appCapabilities: {},
+            protocolVersion: "2026-01-26",
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

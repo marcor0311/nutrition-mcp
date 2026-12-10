@@ -1,0 +1,72 @@
+# Herramientas de Nutrition MCP
+
+Selecciona **Nutrition MCP** en ChatGPT y describe la consulta en lenguaje natural.
+Adjunta la foto o el PDF en el mismo mensaje cuando corresponda. Revisa la vista
+previa y confirma explícitamente si quieres guardar un plan, una etiqueta o una
+receta. ChatGPT conserva los identificadores y las huellas de la vista previa
+para completar el guardado.
+
+## Ayuda en ChatGPT
+
+Pide «¿Qué puede hacer Nutrition MCP? Muéstrame la guía». La herramienta de
+solo lectura `get_nutrition_help` devuelve todas las capacidades registradas,
+sus argumentos y ejemplos de uso.
+
+En clientes compatibles con MCP Apps, la ayuda se muestra como una tarjeta
+interactiva dentro del chat. Puedes buscar por nombre o función, filtrar por
+categoría y abrir una herramienta para ver su ejemplo. La misma información
+está disponible como resultado de la herramienta para clientes de texto.
+Después de actualizar el servidor, refresca las herramientas del plugin para
+descubrir la guía. [Actualizar herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata) · [MCP Apps en ChatGPT](https://developers.openai.com/plugins/build/chatgpt-ui)
+
+## Porciones e intercambios
+
+| Herramienta | Uso | Ejemplo en ChatGPT |
+| --- | --- | --- |
+| `search_portion_bank` | Busca alimentos por nombre o grupo y devuelve medidas de la guía. | «¿Cuánto pesa una porción de pechuga de pollo en crudo y cocida?» |
+| `get_portion_exchange_graph` | Consulta equivalencias aproximadas y la diferencia en kcal de cada intercambio. | «¿Qué intercambios permite la guía para una porción de carbohidrato?» |
+
+## Productos y etiquetas
+
+| Herramienta | Uso | Ejemplo en ChatGPT |
+| --- | --- | --- |
+| `search_products` | Busca productos guardados por nombre, marca, presentación o código de barras. | «Busca los yogures que tengo registrados». |
+| `get_product_nutrition` | Consulta una etiqueta guardada o calcula nutrientes para `g`, `ml` o `serving`. | «Según la etiqueta de mi yogur, ¿cuántas kcal hay en 85 g?» |
+| `scan_product_label` | Lee una foto adjunta JPEG, PNG o WebP y muestra una vista previa y los datos dudosos. | «Escanea esta etiqueta y muéstrame qué se lee». |
+| `register_scanned_product_label` | Guarda el escaneo revisado con la misma foto, su huella, la identidad del producto y tu confirmación explícita. | Después de revisar, «Sí, registra esta lectura como [nombre del producto]». |
+| `import_product_label` | Guarda una transcripción verificada o corregida con la foto original y tu solicitud explícita. | «Corregí la cantidad de sodio de esta foto. Muéstrame la etiqueta corregida para confirmar el registro». |
+
+## Planes PDF
+
+| Herramienta | Uso | Ejemplo en ChatGPT |
+| --- | --- | --- |
+| `read_meal_plan_pdf` | Lee el adjunto y prepara una vista previa. Estructura las tablas del formato admitido y señala lo que requiere revisión. | «Revisa este PDF y muéstrame horarios, porciones, kcal y dudas». |
+| `import_meal_plan_pdf` | Guarda la vista previa confirmada con el mismo PDF, su SHA-256, el número de plan y el token de confirmación. | Después de revisar, «Sí, guarda la vista previa de este plan». |
+| `get_meal_plan_targets` | Consulta un plan guardado y permite filtrar por número, revisión y tiempo de comida. | «Muéstrame las porciones y el origen de las kcal del almuerzo del Plan 14». |
+
+## Recetas
+
+| Herramienta | Uso | Ejemplo en ChatGPT |
+| --- | --- | --- |
+| `preview_recipe` | Combina alimentos de la guía y productos registrados para calcular un borrador por receta y por ración. | «Arma un tazón de banano con el yogur de mi banco para dos personas». |
+| `save_recipe` | Guarda el borrador revisado con su huella y tu solicitud explícita. | Después de revisar, «Guarda ese tazón en mi banco de recetas». |
+| `search_recipes` | Busca recetas guardadas por nombre. | «Busca mi receta de tazón de banano». |
+| `get_recipe` | Consulta la receta guardada y permite ajustar sus cantidades a otro número de raciones. | «Muéstrame el tazón guardado para cuatro personas». |
+
+## Diagnóstico
+
+| Herramienta | Uso | Ejemplo en ChatGPT |
+| --- | --- | --- |
+| `receive_fruits` | Comprueba la conexión enviando una lista de frutas. Reemplaza la última lista en memoria. | «Prueba la conexión con las frutas kiwi y mango». |
+
+## Rutas HTTP
+
+| Ruta | Uso |
+| --- | --- |
+| `POST /mcp` | Recibe mensajes JSON-RPC por Streamable HTTP. Descubre herramientas con `tools/list` y ejecútalas con `tools/call`. |
+| `GET /health` | Devuelve el estado del servidor FastAPI. |
+| `GET /fruits` | Devuelve el resultado de la prueba de frutas de la instancia en ejecución. |
+| `GET /docs`, `GET /redoc`, `GET /openapi.json` | Exponen la documentación HTTP de FastAPI. El esquema de cada herramienta MCP se obtiene con `tools/list`. |
+
+Para instalar el servidor, usar MCP Inspector o diagnosticar el túnel, consulta
+el [README del proyecto](../README.md).

@@ -1,9 +1,10 @@
 # Nutrition MCP
 
-Prueba de concepto para enviar una lista de frutas desde un cliente MCP a FastAPI.
-El servidor usa Streamable HTTP sin sesiones y responde en JSON en `/mcp`.
-La herramienta `receive_fruits` imprime la lista en la consola y reemplaza la última lista guardada en memoria.
-El banco de porciones permite consultar el catálogo de AlimentaFit y su guía de intercambios por calorías.
+Servidor FastAPI para consultar porciones y productos, importar planes PDF y
+preparar y guardar recetas desde ChatGPT. Usa Streamable HTTP sin sesiones en `/mcp`.
+
+Pide «¿Qué puede hacer Nutrition MCP? Muéstrame la guía» para explorar las
+herramientas por categoría y ver ejemplos. [Referencia de herramientas y rutas HTTP](docs/mcp.md)
 
 OpenAI documenta el soporte completo de MCP para ChatGPT Business y Enterprise/Edu en la web. La disponibilidad de servidores personalizados depende de la cuenta y de los permisos del espacio de trabajo. MCP Inspector permite probar el servidor localmente. [Disponibilidad oficial de MCP en ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
