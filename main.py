@@ -13,6 +13,7 @@ from portion_bank.catalog import (
     initialize_catalog,
     search_portion_bank,
 )
+from product_bank.scan_tools import register_scanned_product_label, scan_product_label
 from product_bank.catalog import (
     get_product_nutrition,
     import_product_label,
@@ -30,9 +31,10 @@ class FruitResult(TypedDict):
 mcp = FastMCP(
     "Nutrition MCP",
     instructions=(
-        "Usa import_product_label solo si la persona pide explícitamente guardar "
-        "una etiqueta nutricional nueva, indica el nombre del producto y adjunta "
-        "una foto. Para recetas, lecturas de etiquetas y cálculos, usa las herramientas "
+        "Si adjuntan una foto de etiqueta, usa scan_product_label y muestra la lectura y dudas. "
+        "Usa register_scanned_product_label solo después de que la persona revise el resultado, "
+        "confirme explícitamente que quiere guardarlo e identifique el producto. Si corrige los datos, "
+        "usa import_product_label tras confirmar los valores corregidos. Para recetas y cálculos, usa las herramientas "
         "de consulta sin guardar productos. Para armar una comida según un plan, "
         "consulta get_meal_plan_targets para el tiempo y la versión solicitados. "
         "Usa sus kcal declaradas en el PDF cuando estén disponibles y menciona su origen. "
@@ -91,6 +93,18 @@ mcp.add_tool(
 )
 mcp.add_tool(search_products, annotations=catalog_annotations)
 mcp.add_tool(get_product_nutrition, annotations=catalog_annotations)
+mcp.add_tool(
+    scan_product_label,
+    annotations=catalog_annotations,
+    meta={"openai/fileParams": ["photo"]},
+)
+mcp.add_tool(
+    register_scanned_product_label,
+    annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
+    ),
+    meta={"openai/fileParams": ["photo"]},
+)
 mcp.add_tool(
     import_product_label,
     annotations=ToolAnnotations(
