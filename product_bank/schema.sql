@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS product_label (
     product_id INTEGER NOT NULL REFERENCES product (id),
     file_id TEXT NOT NULL UNIQUE,
     file_name TEXT,
+    source_sha256 TEXT,
     public_source_url TEXT,
     imported_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     serving_amount REAL CHECK (serving_amount > 0),

@@ -18,7 +18,14 @@ BANK_DIR = Path(__file__).resolve().parent
 def initialize_product_bank() -> None:
     with closing(sqlite3.connect(database_path())) as db, db:
         db.execute("PRAGMA foreign_keys = ON")
-        db.executescript((BANK_DIR / "schema.sql").read_text(encoding="utf-8"))
+        db.executescript("BEGIN IMMEDIATE;\n" + (BANK_DIR / "schema.sql").read_text(encoding="utf-8"))
+        columns = {row[1] for row in db.execute("PRAGMA table_info(product_label)")}
+        if "source_sha256" not in columns:
+            db.execute("ALTER TABLE product_label ADD COLUMN source_sha256 TEXT")
+        db.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS product_label_source_sha256_idx "
+            "ON product_label (source_sha256) WHERE source_sha256 IS NOT NULL"
+        )
 
 
 def _identity_key(label: ProductLabel, file_id: str) -> str:
@@ -40,11 +47,32 @@ def _store_label(
     label: ProductLabel,
     file_id: str,
     file_name: str | None,
+    source_sha256: str | None = None,
 ) -> tuple[int, bool]:
     db.execute("BEGIN IMMEDIATE")
-    existing = db.execute("SELECT id FROM product_label WHERE file_id = ?", (file_id,)).fetchone()
+    existing = db.execute(
+        """
+        SELECT l.id, p.name, p.brand, p.presentation, p.barcode, p.net_amount, p.net_unit
+        FROM product_label l JOIN product p ON p.id = l.product_id
+        WHERE l.file_id = ? OR l.source_sha256 = ?
+        ORDER BY (l.file_id = ?) DESC LIMIT 1
+        """,
+        (file_id, source_sha256, file_id),
+    ).fetchone()
     if existing:
-        return existing[0], False
+        label_id, name, brand, presentation, barcode, net_amount, net_unit = existing
+        if source_sha256 is not None:
+            same_name = normalize_search_key(label.name) == normalize_search_key(name)
+            conflicting_details = (
+                label.brand and brand and normalize_search_key(label.brand) != normalize_search_key(brand)
+                or label.presentation and presentation
+                and normalize_search_key(label.presentation) != normalize_search_key(presentation)
+                or label.barcode and barcode and label.barcode.zfill(14) != barcode.zfill(14)
+                or label.net_amount and net_amount and (label.net_amount, label.net_unit) != (net_amount, net_unit)
+            )
+            if not same_name or conflicting_details:
+                raise ValueError("Esta foto ya está asociada a otro producto. Adjunta una foto del producto elegido.")
+        return label_id, False
 
     identity = _identity_key(label, file_id)
     db.execute(
@@ -67,13 +95,13 @@ def _store_label(
     label_id = db.execute(
         """
         INSERT INTO product_label (
-            product_id, file_id, file_name, serving_amount,
+            product_id, file_id, file_name, source_sha256, serving_amount,
             serving_unit, serving_description, servings_per_package,
             servings_per_package_approximate, daily_value_reference, unreadable_fields
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            product_id, file_id, file_name, label.serving_amount,
+            product_id, file_id, file_name, source_sha256, label.serving_amount,
             label.serving_unit, label.serving_description, label.servings_per_package,
             label.servings_per_package_approximate, label.daily_value_reference,
             json.dumps(label.unreadable_fields, ensure_ascii=False),
@@ -163,9 +191,15 @@ def import_product_label(
     if photo.get("mime_type") and not photo["mime_type"].lower().startswith("image/"):
         raise ValueError("El archivo debe ser una imagen")
 
+    return register_product_label(photo, label)
+
+
+def register_product_label(
+    photo: LabelPhoto, label: ProductLabel, source_sha256: str | None = None
+) -> dict[str, Any]:
     with closing(sqlite3.connect(database_path())) as db, db:
         db.execute("PRAGMA foreign_keys = ON")
-        label_id, created = _store_label(db, label, file_id, photo.get("file_name"))
+        label_id, created = _store_label(db, label, photo["file_id"].strip(), photo.get("file_name"), source_sha256)
     with closing(open_catalog_readonly()) as db:
         return {"created": created, "label": _get_label(db, label_id)}
 

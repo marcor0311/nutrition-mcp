@@ -66,8 +66,8 @@ class NutritionPanel(LabelModel):
         return self
 
 
-class ProductLabel(LabelModel):
-    """Identidad indicada por la persona y datos visibles de la etiqueta."""
+class ProductIdentity(LabelModel):
+    """Identidad del producto seleccionado por la persona."""
 
     name: LabelText = Field(description="Nombre del producto indicado explícitamente por la persona.")
     brand: LabelText | None = None
@@ -79,6 +79,17 @@ class ProductLabel(LabelModel):
         "fruta", "vegetales", "carbohidrato", "proteina_magra",
         "proteina_media", "grasa", "frutos_secos", "lacteo",
     ] | None = Field(None, description="Clasificación en el banco de porciones, si se conoce.")
+
+    @model_validator(mode="after")
+    def validate_identity(self) -> "ProductIdentity":
+        if (self.net_amount is None) != (self.net_unit is None):
+            raise ValueError("El contenido neto requiere cantidad y unidad")
+        return self
+
+
+class ProductLabel(ProductIdentity):
+    """Identidad indicada por la persona y datos visibles de la etiqueta."""
+
     serving_amount: PositiveAmount | None = None
     serving_unit: MassUnit | None = None
     serving_description: LabelText | None = Field(None, description="Medida o descripción impresa de la porción.")
@@ -90,8 +101,6 @@ class ProductLabel(LabelModel):
 
     @model_validator(mode="after")
     def validate_label(self) -> "ProductLabel":
-        if (self.net_amount is None) != (self.net_unit is None):
-            raise ValueError("El contenido neto requiere cantidad y unidad")
         if (self.serving_amount is None) != (self.serving_unit is None):
             raise ValueError("El tamaño de porción requiere cantidad y unidad")
         if self.servings_per_package_approximate and self.servings_per_package is None:
