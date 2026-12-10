@@ -135,4 +135,10 @@ Tras iniciar el servidor y actualizar las herramientas del plugin en ChatGPT, ad
 
 La prueba de punta a punta con ChatGPT web envió `['Pitahaya', 'Maracuyá', 'Guanábana']` a través del túnel. Una consulta independiente a `GET /fruits` devolvió HTTP 200 y confirmó la misma lista con `success: true` y `count: 3`.
 
+### Si ChatGPT devuelve HTTP 429 al conectar
+
+Si aparece `MCP SSE probe returned 429`, comprueba primero que la clave de runtime de `CONTROL_PLANE_API_KEY` siga vigente y tenga permisos `Tunnels Read` y `Tunnels Use` en la organización del túnel. El código 429 por sí solo no identifica la causa. [Claves de OpenAI Platform](https://platform.openai.com/settings/organization/api-keys)
+
+Si la clave venció, reemplázala en tu `.env` local si la guardas ahí y carga la nueva clave en la terminal desde la que ejecutas `tunnel-client`. Reinicia el cliente y vuelve a hacer una consulta de solo lectura desde ChatGPT, por ejemplo una búsqueda en el banco de porciones. `tunnel-client doctor` puede detectar la variable aunque la clave haya vencido. La consulta desde ChatGPT verifica el recorrido completo.
+
 [Guía oficial de Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
