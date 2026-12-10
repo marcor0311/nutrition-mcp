@@ -19,6 +19,13 @@ from product_bank.catalog import (
     initialize_product_bank,
     search_products,
 )
+from recipe_bank.catalog import (
+    get_recipe,
+    initialize_recipe_bank,
+    preview_recipe,
+    save_recipe,
+    search_recipes,
+)
 
 
 class FruitResult(TypedDict):
@@ -99,11 +106,23 @@ mcp.add_tool(
 )
 
 
+mcp.add_tool(preview_recipe, annotations=catalog_annotations)
+mcp.add_tool(search_recipes, annotations=catalog_annotations)
+mcp.add_tool(get_recipe, annotations=catalog_annotations)
+mcp.add_tool(
+    save_recipe,
+    annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
+    ),
+)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     initialize_catalog()
     initialize_product_bank()
     initialize_meal_plans()
+    initialize_recipe_bank()
     async with mcp.session_manager.run():
         yield
 

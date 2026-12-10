@@ -113,6 +113,17 @@ Cada comida devuelve `declared_kcal` del PDF y `calculated_kcal` a partir de las
 
 Tras iniciar el servidor y actualizar las herramientas del plugin en ChatGPT, adjunta el PDF en un chat con Nutrition MCP y escribe «Importa el Plan 14 adjunto. Muéstrame sus horarios, porciones, kcal con su origen, alternativas de menú y cualquier duda del PDF». Luego pide «Genera un almuerzo para el Plan 14 con las porciones del banco y muestra las kcal del plan y las cantidades de la receta». [Actualizar herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata)
 
+## Banco de recetas
+
+- `preview_recipe` reúne una lista de ingredientes de ambos bancos y calcula los nutrientes por receta y por ración. ChatGPT propone el nombre y los pasos de preparación según lo que pidas. Cada ingrediente usa el `id` de `search_portion_bank` como `portion_id` o el `product_id` de `search_products`.
+- Para alimentos de la guía, indica `portion`, `g` o `ml`. Si la guía distingue dos pesos en la misma unidad, indica `raw` o `cooked`. Para productos, indica `serving`, `g` o `ml`. Usa `panel_id` cuando la etiqueta tenga varias preparaciones.
+- `save_recipe` usa el mismo borrador y su `preview_sha256`. Requiere que pidas guardarlo. Una segunda llamada con el mismo borrador devuelve la receta existente. Si cambian sus datos, la herramienta pide una nueva vista previa.
+- `search_recipes` localiza recetas guardadas por nombre. `get_recipe` devuelve los pasos y las cantidades y permite ajustarlas a otro número de raciones con `servings`. La receta guardada conserva los valores de la guía o de la etiqueta usados al guardarla.
+
+La receta distingue los nutrientes estimados y los subtotales. Cuando falta un valor o la etiqueta solo indica un máximo, ese ingrediente no se suma para ese nutriente. Su valor original sigue visible junto con la página de la guía o el panel y la revisión de la etiqueta.
+
+Puedes pedir «Genera un tazón de banano con este yogur de mi banco para dos personas. Muestra cantidades y kcal por ración». Si quieres conservarlo, pide guardar ese borrador. Después podrás pedir «Busca mi tazón de banano y escálalo para cuatro personas».
+
 ## Conectar a ChatGPT con Secure MCP Tunnel
 
 1. En un espacio de trabajo compatible, verifica que tienes permiso para crear plugins con MCP. Crea un túnel en la organización de OpenAI Platform y asócialo al espacio de trabajo de ChatGPT. Crear el túnel requiere `Tunnels Read` y `Manage`. Ejecutar el cliente y seleccionar el túnel requiere `Tunnels Read` y `Use`. [Configuración de túneles](https://platform.openai.com/settings/organization/tunnels)
