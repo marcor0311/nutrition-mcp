@@ -11,6 +11,7 @@ import httpx
 from fastapi.testclient import TestClient
 
 import main
+from meal_plans.pdf_import import _extract_pages
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "plan_ficticio.pdf"
@@ -137,6 +138,17 @@ class MealPlanPDFTest(unittest.TestCase):
         self.assertEqual(self.tool("import_meal_plan_pdf", request), saved)
         self.assertEqual(self.tool("get_meal_plan_targets", {"plan_number": 42}), saved)
         self.assertEqual(self.counts(), (1, 1))
+
+    def test_missing_header_on_continued_table_requires_manual_review(self):
+        pages = _extract_pages(self.original_pdf)
+        pages[1] = "\n".join(line for line in pages[1].splitlines() if "Tiempo de comida" not in line)
+        with patch("meal_plans.pdf_import._extract_pages", return_value=pages):
+            preview = self.tool("read_meal_plan_pdf", {"pdf": ATTACHMENT})
+
+        self.assertEqual(preview["status"], "needs_transcription")
+        self.assertIn("sin encabezado en la página 2", preview["reason"])
+        self.assertNotIn("confirmation_token", preview)
+        self.assertEqual(self.counts(), (0, 0))
 
     def test_manual_preview_is_bound_to_the_reviewed_transcription(self):
         transcription = {

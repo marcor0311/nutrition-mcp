@@ -178,6 +178,10 @@ def extract_plan_table(
                     options.append((values[0], MenuOption(values[2], page, values[1])))
                 else:
                     issues.append(ExtractionIssue("opción de menú", "ambiguo", line, page))
+            elif len(columns) >= 3 and (re.search(_TIME, columns[1]) or ":" in columns[2]):
+                raise ValueError(f"Hay posibles filas de comidas sin encabezado en la página {page}")
+            elif line.count("|") == 2:
+                raise ValueError(f"Hay posibles opciones de menú sin encabezado en la página {page}")
 
     if not found_table or not meals:
         raise ValueError("No se encontró una tabla legible con Tiempo de comida, Horario, Porciones y Kcal")
