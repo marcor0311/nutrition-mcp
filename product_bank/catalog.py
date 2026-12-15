@@ -49,7 +49,7 @@ def _store_label(
     file_name: str | None,
     source_sha256: str | None = None,
 ) -> tuple[int, bool]:
-    db.execute("BEGIN IMMEDIATE")
+    """Guarda la etiqueta dentro de la transacción abierta por quien llama."""
     existing = db.execute(
         """
         SELECT l.id, p.name, p.brand, p.presentation, p.barcode, p.net_amount, p.net_unit
@@ -199,6 +199,7 @@ def register_product_label(
 ) -> dict[str, Any]:
     with closing(sqlite3.connect(database_path())) as db, db:
         db.execute("PRAGMA foreign_keys = ON")
+        db.execute("BEGIN IMMEDIATE")
         label_id, created = _store_label(db, label, photo["file_id"].strip(), photo.get("file_name"), source_sha256)
     with closing(open_catalog_readonly()) as db:
         return {"created": created, "label": _get_label(db, label_id)}
