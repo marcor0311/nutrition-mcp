@@ -52,3 +52,14 @@ CREATE TABLE IF NOT EXISTS nutrient_reading (
     CHECK ((amount IS NULL) = (unit IS NULL)),
     CHECK (amount IS NOT NULL OR daily_value_percent IS NOT NULL)
 );
+
+CREATE TABLE IF NOT EXISTS label_draft (
+    id TEXT PRIMARY KEY,
+    file_id TEXT NOT NULL,
+    file_name TEXT,
+    label_json TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'cancelled')),
+    label_id INTEGER REFERENCES product_label (id),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    CHECK ((status = 'approved') = (label_id IS NOT NULL))
+);
