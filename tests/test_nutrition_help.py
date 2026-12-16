@@ -41,7 +41,10 @@ class NutritionHelpTests(TestCase):
 
             listed = [tool for group in guide["groups"] for tool in group["tools"]]
             self.assertEqual(len(listed), guide["tool_count"])
-            self.assertCountEqual([tool["name"] for tool in listed], tools.keys())
+            self.assertCountEqual([tool["name"] for tool in listed], [
+                name for name, tool in tools.items()
+                if "model" in tool.get("_meta", {}).get("ui", {}).get("visibility", ["model"])
+            ])
             docs = (Path(__file__).resolve().parents[1] / "docs/mcp.md").read_text(encoding="utf-8")
             for entry in listed:
                 with self.subTest(tool=entry["name"]):

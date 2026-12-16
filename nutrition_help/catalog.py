@@ -107,7 +107,12 @@ def _describe_tool(tool: Tool, example: ToolExample) -> HelpTool:
     }
 
 
+def _is_model_visible(tool: Tool) -> bool:
+    return "model" in (tool.meta or {}).get("ui", {}).get("visibility", ["model"])
+
+
 def build_help_guide(tools: list[Tool]) -> HelpGuide:
+    tools = [tool for tool in tools if _is_model_visible(tool)]
     by_name = {tool.name: tool for tool in tools}
     groups: list[HelpGroup] = []
     for group_id, title, examples in GROUPS:
