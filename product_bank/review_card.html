@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de etiqueta</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#dedede, #444); --muted: light-dark(#636363, #ababab);
+    --accent: light-dark(#176b43, #7bd3a4); --on-accent: light-dark(#fff, #10281c);
+    --warn: light-dark(#8a4b00, #f2b86b); --error: light-dark(#b3261e, #ff9d95); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 15px/1.45 system-ui, sans-serif; color: light-dark(#1b1b1b, #f0f0f0); }
+  h1 { font-size: 19px; margin: 0; } h2 { font-size: 15px; margin: 18px 0 4px; }
+  p { margin: 4px 0; } .muted { color: var(--muted); } .warn { color: var(--warn); } .error { color: var(--error); }
+  img { display: block; max-width: 100%; max-height: 320px; margin: 12px 0; border-radius: 8px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; } th { font-weight: 600; }
+  label { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; }
+  input, select, textarea, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px;
+    background: transparent; padding: 7px 9px; }
+  label > input, label > textarea, label > select { display: block; width: 100%; margin-top: 2px; font-size: 15px; }
+  option { background: light-dark(#fff, #222); } td input { width: 76px; } td select { padding-inline: 4px; }
+  td:nth-child(2) { white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button { cursor: pointer; } button:disabled { opacity: .55; cursor: default; }
+  .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">Preparando la etiqueta…</p></main>
+<p id="message" role="status"></p>
+<script>
+"use strict";
+const NAMES = {
+  energy: "Energía", total_fat: "Grasa total", saturated_fat: "Grasa saturada", trans_fat: "Grasa trans",
+  monounsaturated_fat: "Grasa monoinsaturada", polyunsaturated_fat: "Grasa poliinsaturada",
+  cholesterol: "Colesterol", carbohydrates: "Carbohidratos", fiber: "Fibra", total_sugars: "Azúcares totales",
+  added_sugars: "Azúcares añadidos", protein: "Proteína", sodium: "Sodio", other: "Otro",
+};
+const BASES = { per_serving: "Por porción", per_100_g: "Por 100 g", per_100_ml: "Por 100 ml" };
+const GROUPS = { "": "Sin clasificar", fruta: "Fruta", vegetales: "Vegetales", carbohidrato: "Carbohidrato",
+  proteina_magra: "Proteína magra", proteina_media: "Proteína media", grasa: "Grasa",
+  frutos_secos: "Frutos secos", lacteo: "Lácteo" };
+const UNITS = ["kcal", "kJ", "g", "mg", "µg", "IU"];
+const same = (values) => Object.fromEntries(values.map((v) => [v, v]));
+const app = document.getElementById("app");
+const message = document.getElementById("message");
+let label, draftId, photoUrl, status = "pending", editing = false, busy = false;
+
+// Puente MCP Apps: JSON-RPC por postMessage con el chat que contiene la tarjeta.
+let nextId = 1;
+const waiting = new Map();
+const post = (data) => window.parent.postMessage({ jsonrpc: "2.0", ...data }, "*");
+const notify = (method, params = {}) => post({ method, params });
+function request(method, params) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    waiting.set(id, { resolve, reject });
+    post({ id, method, params });
+  });
+}
+window.addEventListener("message", ({ source, data }) => {
+  if (source !== window.parent || data?.jsonrpc !== "2.0") return;
+  if (data.method) {
+    if (data.method === "ui/notifications/tool-result") receive(data.params);
+    else if (data.method === "ui/notifications/host-context-changed") applyTheme(data.params);
+    else if (data.id !== undefined) post({ id: data.id, result: {} });
+    return;
+  }
+  const pending = waiting.get(data.id);
+  if (!pending) return;
+  waiting.delete(data.id);
+  if (data.error) pending.reject(new Error(data.error.message)); else pending.resolve(data.result);
+});
+function applyTheme(context) {
+  if (context?.theme) document.documentElement.style.colorScheme = context.theme;
+}
+async function review(action, extra = {}) {
+  const result = await request("tools/call", {
+    name: "review_product_label", arguments: { draft_id: draftId, action, ...extra },
+  });
+  if (result.isError) {
+    throw new Error((result.content?.[0]?.text || "No se pudo completar la acción")
+      .replace(/^Error executing tool \w+: /, ""));
+  }
+  return result;
+}
+
+async function receive(result) {
+  if (result?.isError || !result?.structuredContent) {
+    app.replaceChildren();
+    return say(result?.content?.[0]?.text || "No se pudo preparar la etiqueta", "error");
+  }
+  ({ label, status } = structuredClone(result.structuredContent));
+  draftId = result._meta?.draft_id;
+  photoUrl = result._meta?.photo_url;
+  editing = false;
+  if (status !== "pending") return render();
+  if (!draftId) {
+    render();
+    return say("No se pudo identificar el borrador. Pide preparar la etiqueta otra vez.", "error");
+  }
+  // Al reabrir el chat llega el resultado original: se consulta el estado actual.
+  busy = true; render();
+  try {
+    ({ label, status } = (await review("status")).structuredContent);
+  } catch (error) { say(error.message, "error"); }
+  busy = false; render();
+}
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((c) => c !== null && c !== undefined));
+  return node;
+}
+function say(text, kind = "muted") { message.textContent = text; message.className = kind; }
+const show = (value) => value === null || value === undefined ? "—" : value.toLocaleString("es-CR", { maximumFractionDigits: 4 });
+const button = (text, onclick, className = "") => el("button", { type: "button", textContent: text, onclick, className, disabled: busy });
+
+function input(object, key, name, numeric = false) {
+  const node = el("input", { value: object[key] ?? "", ariaLabel: name, disabled: busy });
+  if (key === "name" || key === "other_name") node.required = true;
+  if (numeric) Object.assign(node, { type: "number", min: "0", step: "any" });
+  node.oninput = () => {
+    if (numeric) object[key] = node.value === "" ? null : Number(node.value);
+    else object[key] = node.value.trim() || null;
+    node.setCustomValidity(node.validity.badInput ? "Número no válido" : "");
+    updateChecks();
+  };
+  return node;
+}
+function select(object, key, name, options) {
+  const node = el("select", { ariaLabel: name, disabled: busy },
+    ...Object.entries(options).map(([value, text]) => el("option", { value, textContent: text })));
+  node.value = object[key] ?? "";
+  node.onchange = () => { object[key] = node.value || null; updateChecks(); };
+  return node;
+}
+const field = (name, control) => el("label", {}, name, control);
+
+function energyWarning(panel) {
+  const value = (code, unit) => panel.nutrients.find((n) => n.code === code && n.unit === unit && n.qualifier === "=")?.amount;
+  const [kcal, carbs, protein, fat] = [value("energy", "kcal"), value("carbohydrates", "g"), value("protein", "g"), value("total_fat", "g")];
+  if ([kcal, carbs, protein, fat].some((v) => v === undefined || v === null)) return null;
+  const estimate = carbs * 4 + protein * 4 + fat * 9;
+  if (Math.abs(estimate - kcal) <= Math.max(20, kcal * 0.2)) return null;
+  return `Revisa las cifras: los macros suman cerca de ${show(Math.round(estimate))} kcal y la etiqueta indica ${show(kcal)} kcal.`;
+}
+function updateChecks() {
+  label.panels.forEach((panel, i) => {
+    const node = document.getElementById(`check-${i}`);
+    if (node) node.textContent = energyWarning(panel) || "";
+  });
+}
+
+function nutrientRow(panel, n) {
+  const name = n.other_name || NAMES[n.code] || n.code;
+  if (!editing) {
+    const prefix = n.qualifier === "=" ? "" : `${n.qualifier} `;
+    return el("tr", {}, el("td", { textContent: name }),
+      el("td", { textContent: n.amount === null ? "—" : `${prefix}${show(n.amount)} ${n.unit}` }),
+      el("td", { textContent: n.daily_value_percent === null ? "—" : `${show(n.daily_value_percent)}%` }));
+  }
+  const title = n.isNew
+    ? el("td", {}, el("select", { ariaLabel: "Nutriente", value: n.code, onchange(e) {
+        n.code = e.target.value; n.other_name = null; n.unit = n.code === "energy" ? "kcal" : "g"; render();
+      } }, ...Object.entries(NAMES).map(([value, text]) => el("option", { value, textContent: text, selected: value === n.code }))),
+      n.code === "other" ? input(n, "other_name", "Nombre del nutriente") : null)
+    : el("td", { textContent: name });
+  return el("tr", {}, title,
+    el("td", {}, select(n, "qualifier", `Calificador de ${name}`, same(["=", "<", "<=", "~"])), " ",
+      input(n, "amount", `Cantidad de ${name}`, true), " ",
+      select(n, "unit", `Unidad de ${name}`, { "": "—", ...same(UNITS) })),
+    el("td", {}, input(n, "daily_value_percent", `%VD de ${name}`, true)),
+    el("td", {}, el("button", { type: "button", textContent: "Quitar", ariaLabel: `Quitar ${name}`, disabled: busy,
+      onclick() { panel.nutrients.splice(panel.nutrients.indexOf(n), 1); render(); } })));
+}
+function panelView(panel, i) {
+  const heading = BASES[panel.basis] + (panel.preparation ? `, ${panel.preparation}` : "");
+  return el("section", {},
+    editing ? el("div", { className: "grid" }, field("Base de los valores", select(panel, "basis", "Base de los valores", BASES)),
+      field("Preparación", input(panel, "preparation", "Preparación"))) : el("h2", { textContent: heading }),
+    el("div", { className: "scroll" }, el("table", {},
+      el("thead", {}, el("tr", {}, ...["Nutriente", "Cantidad", "%VD", ...(editing ? [""] : [])].map((t) => el("th", { textContent: t, scope: "col" })))),
+      el("tbody", {}, ...panel.nutrients.map((n) => nutrientRow(panel, n))))),
+    editing ? el("div", { className: "actions" }, button("Agregar nutriente", () => {
+      panel.nutrients.push({ code: "other", other_name: null, amount: null, unit: "g", qualifier: "=", daily_value_percent: null, isNew: true });
+      render();
+    })) : null,
+    el("p", { id: `check-${i}`, className: "warn", textContent: energyWarning(panel) || "" }));
+}
+function details() {
+  if (editing) {
+    const units = { "": "—", g: "g", ml: "ml" };
+    return el("div", { className: "grid" },
+      field("Producto", input(label, "name", "Producto")), field("Marca", input(label, "brand", "Marca")),
+      field("Presentación", input(label, "presentation", "Presentación")),
+      field("Código de barras", input(label, "barcode", "Código de barras")),
+      field("Contenido neto", input(label, "net_amount", "Contenido neto", true)),
+      field("Unidad del contenido", select(label, "net_unit", "Unidad del contenido", units)),
+      field("Tamaño de porción", input(label, "serving_amount", "Tamaño de porción", true)),
+      field("Unidad de la porción", select(label, "serving_unit", "Unidad de la porción", units)),
+      field("Medida de la porción", input(label, "serving_description", "Medida de la porción")),
+      field("Porciones por envase", input(label, "servings_per_package", "Porciones por envase", true)),
+      field("Grupo de porciones", select(label, "portion_group_id", "Grupo de porciones", GROUPS)));
+  }
+  const serving = label.serving_amount === null ? null : `${show(label.serving_amount)} ${label.serving_unit}`;
+  const about = label.servings_per_package_approximate ? "aprox. " : "";
+  const lines = [
+    ["Marca", label.brand], ["Presentación", label.presentation], ["Código de barras", label.barcode],
+    ["Contenido neto", label.net_amount === null ? null : `${show(label.net_amount)} ${label.net_unit}`],
+    ["Tamaño de porción", serving], ["Medida de la porción", label.serving_description],
+    ["Porciones por envase", label.servings_per_package === null ? null : about + show(label.servings_per_package)],
+    ["Grupo de porciones", label.portion_group_id ? GROUPS[label.portion_group_id] : null],
+  ];
+  return el("div", {}, el("h1", { textContent: label.name }),
+    ...lines.filter(([, value]) => value).map(([name, value]) =>
+      el("p", {}, el("span", { className: "muted", textContent: `${name}: ` }), value)));
+}
+function unreadable() {
+  if (editing) {
+    const area = el("textarea", { value: label.unreadable_fields.join("\n"), rows: 2, disabled: busy });
+    area.oninput = () => { label.unreadable_fields = area.value.split("\n").map((t) => t.trim()).filter(Boolean); };
+    return field("Datos ilegibles, uno por línea", area);
+  }
+  return label.unreadable_fields.length
+    ? el("p", { className: "warn", textContent: `No se pudo leer: ${label.unreadable_fields.join(", ")}` }) : null;
+}
+function render() {
+  const image = photoUrl ? el("img", { src: photoUrl, alt: "Foto de la etiqueta", onerror() { image.remove(); } }) : null;
+  const actions = status !== "pending" || !draftId ? null : el("div", { className: "actions" },
+    button("Aprobar", approve, "primary"),
+    button(editing ? "Ver resumen" : "Corregir", () => { editing = !editing; say(""); render(); }),
+    button("Cancelar", cancel));
+  app.replaceChildren(...[
+    status === "pending" ? el("p", { className: "muted", textContent: "Compara estos datos con la etiqueta antes de guardar." }) : null,
+    image, details(), ...label.panels.map(panelView), unreadable(), actions,
+  ].filter(Boolean));
+  if (status === "approved") say("Guardada en el banco de productos.");
+  if (status === "cancelled") say("Cancelada. Esta etiqueta no se guardó.");
+}
+function cleanLabel() {
+  const clean = structuredClone(label);
+  for (const panel of clean.panels) for (const n of panel.nutrients) {
+    delete n.isNew;
+    if (n.amount === null) { n.unit = null; n.qualifier = "="; }
+  }
+  if (clean.servings_per_package === null) clean.servings_per_package_approximate = false;
+  return clean;
+}
+async function act(action, extra, progress) {
+  const invalid = app.querySelector("input:invalid");
+  if (action === "approve" && invalid) {
+    say(`Revisa el campo ${invalid.ariaLabel}.`, "error");
+    return invalid.focus();
+  }
+  busy = true; render(); say(progress);
+  try {
+    const result = await review(action, extra);
+    ({ label, status } = result.structuredContent);
+    editing = false; busy = false; render();
+    const text = status === "approved"
+      ? `La persona aprobó la etiqueta. Quedó guardada con product_id ${label.product_id}: ${label.name}.`
+      : "La persona canceló la etiqueta. No se guardó.";
+    request("ui/update-model-context", { content: [{ type: "text", text }] }).catch(() => {});
+  } catch (error) { busy = false; render(); say(error.message, "error"); }
+}
+const approve = () => act("approve", { label: cleanLabel() }, "Guardando…");
+const cancel = () => act("cancel", {}, "Cancelando…");
+
+new ResizeObserver(() => notify("ui/notifications/size-changed", {
+  width: Math.ceil(document.documentElement.scrollWidth), height: Math.ceil(document.body.getBoundingClientRect().height),
+})).observe(document.body);
+request("ui/initialize", {
+  protocolVersion: "2026-01-26", appInfo: { name: "label-review", version: "1.0.0" }, appCapabilities: {},
+}).then((result) => { applyTheme(result?.hostContext); notify("ui/notifications/initialized"); })
+  .catch((error) => say(error.message, "error"));
+</script>
+</body>
+</html>
