@@ -172,18 +172,6 @@ class ScanMCPTests(unittest.TestCase):
         product_id = saved["label"]["product_id"]
         result = call("get_product_nutrition", product_id=product_id, amount=15, unit="g")
         self.assertEqual(result["structuredContent"]["calculated"]["energy_kcal"], 60)
-        legacy = call(
-            "import_product_label",
-            photo=FOTO | {"file_id": "previous-flow"},
-            user_requested_registration=True,
-            label={
-                "name": "Etiqueta transcrita",
-                "panels": [{"basis": "per_100_g", "nutrients": [{"code": "energy", "amount": 50, "unit": "kcal"}]}],
-            },
-        )["structuredContent"]
-        self.assertTrue(legacy["created"])
-        self.assertIsNone(legacy["label"]["source_sha256"])
-        self.assertEqual(count(), 2)
 
 
 if __name__ == "__main__":

@@ -64,8 +64,8 @@ class NutritionHelpTests(TestCase):
             self.assertTrue(help_tool["annotations"]["readOnlyHint"])
             uri = help_tool["_meta"]["ui"]["resourceUri"]
             resources = rpc("resources/list")["resources"]
-            self.assertEqual([item["uri"] for item in resources], [uri])
-            self.assertEqual(resources[0]["mimeType"], "text/html;profile=mcp-app")
+            resource, = [item for item in resources if item["uri"] == uri]
+            self.assertEqual(resource["mimeType"], "text/html;profile=mcp-app")
             content, = rpc("resources/read", {"uri": uri})["contents"]
             self.assertEqual(content["mimeType"], "text/html;profile=mcp-app")
             self.assertEqual(content["uri"], uri)

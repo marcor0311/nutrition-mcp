@@ -2,10 +2,7 @@ import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
-from typing import Annotated, Any, Literal
-from urllib.parse import urlsplit
-
-from pydantic import Field
+from typing import Any
 
 from portion_bank.catalog import database_path, normalize_search_key, open_catalog_readonly
 
@@ -155,43 +152,6 @@ def _get_label(db: sqlite3.Connection, label_id: int) -> dict[str, Any]:
         for panel in panels
     ]
     return label
-
-
-def import_product_label(
-    photo: LabelPhoto,
-    label: ProductLabel,
-    user_requested_registration: Annotated[
-        Literal[True],
-        Field(description="Solo true si la persona pidió explícitamente registrar la nueva etiqueta e indicó el producto."),
-    ],
-) -> dict[str, Any]:
-    """Guarda una etiqueta nutricional nueva cuando la persona lo pide explícitamente.
-
-    Llama a esta herramienta solo cuando la persona pide registrar la etiqueta,
-    identifica el producto y adjunta la foto. Copia el nombre indicado por la
-    persona a label.name. Leer la foto, preparar una receta, registrar consumo
-    o calcular nutrientes son tareas de consulta y no autorizan el registro.
-
-    Transcribe una entrada por nutriente y columna visible. Usa el tamaño de
-    ración impreso para la base por porción. Conserva unidades, %VD y
-    calificadores como <. Omite lo que no esté visible y enumera lo ilegible en
-    unreadable_fields. Si faltan el nombre, la foto o los valores legibles, pide
-    la información faltante antes de llamar a esta herramienta.
-
-    Devuelve la etiqueta guardada para mostrar qué se leyó. Repetir el mismo
-    archivo devuelve el registro anterior.
-    """
-    if user_requested_registration is not True:
-        raise ValueError("La persona debe pedir explícitamente registrar la etiqueta")
-
-    url = urlsplit(photo["download_url"])
-    file_id = photo["file_id"].strip()
-    if url.scheme != "https" or not url.hostname or not file_id:
-        raise ValueError("Adjunta una foto de la etiqueta desde ChatGPT")
-    if photo.get("mime_type") and not photo["mime_type"].lower().startswith("image/"):
-        raise ValueError("El archivo debe ser una imagen")
-
-    return register_product_label(photo, label)
 
 
 def register_product_label(

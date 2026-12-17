@@ -50,7 +50,7 @@ async def register_scanned_product_label(
 
     Usa el mismo adjunto y scan_fingerprint devuelto por scan_product_label.
     Las cantidades provienen de la imagen, y el usuario elige la identidad del
-    producto. Si hay correcciones, muestra los cambios y usa import_product_label.
+    producto. Si hay correcciones, muestra los cambios y usa prepare_product_label.
     """
     if user_confirmed_registration is not True:
         raise ValueError("La persona debe confirmar que quiere guardar la lectura")

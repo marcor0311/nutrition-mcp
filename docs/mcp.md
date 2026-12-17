@@ -34,7 +34,9 @@ descubrir la guía. [Actualizar herramientas del plugin](https://developers.open
 | `get_product_nutrition` | Consulta una etiqueta guardada o calcula nutrientes para `g`, `ml` o `serving`. | «Según la etiqueta de mi yogur, ¿cuántas kcal hay en 85 g?» |
 | `scan_product_label` | Lee una foto adjunta JPEG, PNG o WebP y muestra una vista previa y los datos dudosos. | «Escanea esta etiqueta y muéstrame qué se lee». |
 | `register_scanned_product_label` | Guarda el escaneo revisado con la misma foto, su huella, la identidad del producto y tu confirmación explícita. | Después de revisar, «Sí, registra esta lectura como [nombre del producto]». |
-| `import_product_label` | Guarda una transcripción verificada o corregida con la foto original y tu solicitud explícita. | «Corregí la cantidad de sodio de esta foto. Muéstrame la etiqueta corregida para confirmar el registro». |
+| `prepare_product_label` | Muestra una transcripción en una tarjeta para corregirla, aprobarla o cancelarla. Guarda solo al pulsar **Aprobar**. | «Registra la etiqueta de esta foto como [nombre del producto]». |
+
+La tarjeta usa `review_product_label` para consultar, aprobar o cancelar el borrador. Esa herramienta se declara visible solo para la tarjeta.
 
 ## Planes PDF
 

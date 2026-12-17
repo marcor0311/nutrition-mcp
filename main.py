@@ -19,10 +19,10 @@ from portion_bank.catalog import (
 from product_bank.scan_tools import register_scanned_product_label, scan_product_label
 from product_bank.catalog import (
     get_product_nutrition,
-    import_product_label,
     initialize_product_bank,
     search_products,
 )
+from product_bank.review import prepare_product_label, review_product_label
 from recipe_bank.catalog import (
     get_recipe,
     initialize_recipe_bank,
@@ -45,7 +45,7 @@ mcp = FastMCP(
         "Si adjuntan una foto de etiqueta, usa scan_product_label y muestra la lectura y dudas. "
         "Usa register_scanned_product_label solo después de que la persona revise el resultado, "
         "confirme explícitamente que quiere guardarlo e identifique el producto. Si corrige los datos, "
-        "usa import_product_label tras confirmar los valores corregidos. Para recetas y cálculos, usa las herramientas "
+        "o la foto necesita transcripción, usa prepare_product_label: la persona aprueba en la tarjeta. Para recetas y cálculos, usa las herramientas "
         "de consulta sin guardar productos. Para armar una comida según un plan, "
         "consulta get_meal_plan_targets para el tiempo y la versión solicitados. "
         "Usa sus kcal declaradas en el PDF cuando estén disponibles y menciona su origen. "
@@ -139,12 +139,36 @@ mcp.add_tool(
     ),
     meta={"openai/fileParams": ["photo"]},
 )
+
+# Cambia la versión del URI al modificar la tarjeta: ChatGPT lo usa como clave de caché.
+REVIEW_CARD_URI = "ui://nutrition-mcp/label-review-v1.html"
+mcp.add_resource(FileResource(
+    uri=REVIEW_CARD_URI,
+    name="label-review",
+    title="Revisión de etiqueta",
+    path=Path(__file__).with_name("product_bank") / "review_card.html",
+    mime_type="text/html;profile=mcp-app",
+    meta={"ui": {
+        "prefersBorder": True,
+        "csp": {"connectDomains": [], "resourceDomains": ["https://*.oaiusercontent.com"]},
+    }},
+))
 mcp.add_tool(
-    import_product_label,
+    prepare_product_label,
+    annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False
+    ),
+    meta={
+        "openai/fileParams": ["photo"],
+        "ui": {"resourceUri": REVIEW_CARD_URI, "visibility": ["model"]},
+    },
+)
+mcp.add_tool(
+    review_product_label,
     annotations=ToolAnnotations(
         readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
     ),
-    meta={"openai/fileParams": ["photo"]},
+    meta={"ui": {"visibility": ["app"]}},
 )
 
 
