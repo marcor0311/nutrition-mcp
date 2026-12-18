@@ -23,12 +23,12 @@ def _validate_attachment_url(url: httpx.URL) -> None:
         or url.userinfo
         or not (host in ("chatgpt.com", "oaiusercontent.com") or host.endswith(".oaiusercontent.com"))
     ):
-        raise ValueError("Adjunta la foto desde ChatGPT para obtener un enlace válido")
+        raise ValueError("Adjunta la foto en el chat para obtener un enlace válido")
 
 
 async def download_label_image(photo: LabelPhoto) -> bytes:
     if not photo["file_id"].strip():
-        raise ValueError("Adjunta la foto de la etiqueta desde ChatGPT")
+        raise ValueError("Adjunta la foto de la etiqueta en el chat")
     mime_type = photo.get("mime_type", "").lower().split(";", 1)[0].strip()
     if mime_type and mime_type not in IMAGE_MIME_TYPES | {"application/octet-stream"}:
         raise ValueError("Adjunta una imagen JPEG, PNG o WebP")
@@ -51,7 +51,7 @@ async def download_label_image(photo: LabelPhoto) -> bytes:
                     return bytes(data)
             raise ValueError("La descarga de la foto tiene demasiadas redirecciones")
     except (TimeoutError, httpx.HTTPError, httpx.InvalidURL):
-        raise ValueError("No se pudo descargar la foto. Vuelve a adjuntarla desde ChatGPT.") from None
+        raise ValueError("No se pudo descargar la foto. Vuelve a adjuntarla en el chat.") from None
 
 
 def _prepare_label_image(image_bytes: bytes) -> bytes:
