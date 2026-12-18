@@ -44,12 +44,12 @@ def _validate_download_url(url: httpx.URL) -> None:
         or url.userinfo
         or not (host in ("chatgpt.com", "oaiusercontent.com") or host.endswith(".oaiusercontent.com"))
     ):
-        raise ValueError("Adjunta el PDF desde ChatGPT para obtener un enlace de descarga válido")
+        raise ValueError("Adjunta el PDF en el chat para obtener un enlace de descarga válido")
 
 
 async def _download_pdf(pdf: PlanPDF) -> bytes:
     if not pdf["file_id"].strip():
-        raise ValueError("Adjunta el PDF del plan desde ChatGPT")
+        raise ValueError("Adjunta el PDF del plan en el chat")
     mime_type = pdf.get("mime_type", "").lower().split(";", 1)[0]
     if mime_type not in ("", "application/pdf", "application/octet-stream"):
         raise ValueError("El archivo adjunto debe ser un PDF")
@@ -73,7 +73,7 @@ async def _download_pdf(pdf: PlanPDF) -> bytes:
             else:
                 raise ValueError("La descarga del PDF tiene demasiadas redirecciones")
     except (TimeoutError, httpx.HTTPError, httpx.InvalidURL):
-        raise ValueError("No se pudo descargar el PDF. Vuelve a adjuntarlo desde ChatGPT.") from None
+        raise ValueError("No se pudo descargar el PDF. Vuelve a adjuntarlo en el chat.") from None
 
     if not data.startswith(b"%PDF-"):
         raise ValueError("El archivo descargado no tiene el formato PDF")
