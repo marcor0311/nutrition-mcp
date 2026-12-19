@@ -106,7 +106,7 @@ mcp.add_resource(FileResource(
     meta={"ui": {"resourceUri": HELP_RESOURCE_URI}},
 )
 async def get_nutrition_help() -> HelpGuide:
-    """Muestra todas las capacidades y ejemplos para usar Nutrition MCP en ChatGPT."""
+    """Muestra todas las capacidades y ejemplos para usar Nutrition MCP en el chat."""
     return build_help_guide(await mcp.list_tools())
 
 
@@ -140,7 +140,7 @@ mcp.add_tool(
     meta={"openai/fileParams": ["photo"]},
 )
 
-# Cambia la versión del URI al modificar la tarjeta: ChatGPT lo usa como clave de caché.
+# Cambia la versión del URI al modificar la tarjeta: el cliente puede usarlo como clave de caché.
 REVIEW_CARD_URI = "ui://nutrition-mcp/label-review-v1.html"
 mcp.add_resource(FileResource(
     uri=REVIEW_CARD_URI,
