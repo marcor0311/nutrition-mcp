@@ -89,7 +89,7 @@ catalog_annotations = ToolAnnotations(
 )
 
 
-HELP_RESOURCE_URI = "ui://nutrition-mcp/help-v1.html"
+HELP_RESOURCE_URI = "ui://nutrition-mcp/help-v2.html"
 mcp.add_resource(FileResource(
     uri=HELP_RESOURCE_URI,
     name="nutrition-help",

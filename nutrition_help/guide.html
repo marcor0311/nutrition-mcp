@@ -165,7 +165,7 @@
         const message = event.data;
         if (message.id === initializeId) {
           if (message.error) {
-            status.textContent = "Pide a ChatGPT que muestre la guía en texto.";
+            status.textContent = "Pide a tu asistente que muestre la guía en texto.";
             return;
           }
           updateTheme(message.result?.hostContext);
@@ -180,7 +180,7 @@
         } else if (message.method === "ui/notifications/tool-result") {
           const data = message.params?.structuredContent;
           if (Array.isArray(data?.groups)) render(data);
-          else status.textContent = "Pide a ChatGPT que muestre la guía en texto.";
+          else status.textContent = "Pide a tu asistente que muestre la guía en texto.";
         } else if (message.method === "ui/notifications/host-context-changed") {
           updateTheme(message.params);
         } else if (message.method === "ui/notifications/tool-cancelled") {
@@ -204,7 +204,7 @@
       search.addEventListener("input", renderResults);
 
       if (window.parent === window) {
-        status.textContent = "Abre la guía desde Nutrition MCP en ChatGPT.";
+        status.textContent = "Abre la guía desde el chat donde usas Nutrition MCP.";
       } else {
         window.addEventListener("message", receive);
         send({
