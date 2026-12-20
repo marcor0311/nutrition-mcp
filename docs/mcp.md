@@ -71,4 +71,4 @@ La tarjeta usa `review_product_label` para consultar, aprobar o cancelar el borr
 | `GET /docs`, `GET /redoc`, `GET /openapi.json` | Exponen la documentación HTTP de FastAPI. El esquema de cada herramienta MCP se obtiene con `tools/list`. |
 
 Para instalar el servidor, usar MCP Inspector o diagnosticar el túnel, consulta
-el [README del proyecto](../README.md).
+la [guía de instalación](instalacion.md).
