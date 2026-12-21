@@ -3,10 +3,12 @@
 [Volver a la presentación del producto](../README.md)
 
 Servidor FastAPI para consultar porciones y productos, importar planes PDF y
-preparar y guardar recetas desde ChatGPT. Usa Streamable HTTP sin sesiones en `/mcp`.
+preparar y guardar recetas desde un asistente compatible con MCP. Usa Streamable HTTP sin sesiones en `/mcp`.
 
 Pide «¿Qué puede hacer Nutrition MCP? Muéstrame la guía» para explorar las
 herramientas por categoría y ver ejemplos. [Referencia de herramientas y rutas HTTP](mcp.md)
+
+El servidor usa MCP estándar. La conexión probada de punta a punta es la de ChatGPT, y los adjuntos solo funcionan ahí por ahora. [Compatibilidad](mcp.md#compatibilidad)
 
 OpenAI documenta el soporte completo de MCP para ChatGPT Business y Enterprise/Edu en la web. La disponibilidad de servidores personalizados depende de la cuenta y de los permisos del espacio de trabajo. MCP Inspector permite probar el servidor localmente. [Disponibilidad oficial de MCP en ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
@@ -96,7 +98,7 @@ El banco guarda productos y etiquetas en el mismo archivo SQLite. Cada producto 
 
 - `scan_product_label` lee una foto JPEG, PNG o WebP con OCR local y muestra las cantidades, la ración, sus unidades y cualquier duda. El escaneo deja la base intacta.
 - `register_scanned_product_label` guarda la lectura después de que la persona la revise, confirme que quiere guardarla e indique el producto. Envía el mismo adjunto, `scan_fingerprint` y `user_confirmed_registration: true`. La herramienta repite el escaneo y verifica la huella. Repetir los mismos bytes devuelve el registro existente.
-- `prepare_product_label` crea un borrador con la foto transcrita y muestra una tarjeta en ChatGPT con la foto y los valores. El producto se guarda cuando la persona pulsa **Aprobar**, con sus correcciones. La tarjeta también permite cancelar y avisa si las kcal difieren de los macros.
+- `prepare_product_label` crea un borrador con la foto transcrita y muestra una tarjeta en el chat con la foto y los valores. El producto se guarda cuando la persona pulsa **Aprobar**, con sus correcciones. La tarjeta también permite cancelar y avisa si las kcal difieren de los macros.
 - `search_products` encuentra productos por nombre o marca y devuelve su `product_id`.
 - `get_product_nutrition` muestra la etiqueta registrada y, si recibe una cantidad y unidad, escala los nutrientes para esa cantidad. Admite `g`, `ml` y `serving`. Usa `panel_id` cuando hay varias preparaciones impresas.
 
@@ -122,13 +124,13 @@ Para un PDF escaneado o una tabla que el servidor no pueda estructurar, la lectu
 
 Cada comida devuelve `declared_kcal` del PDF y `calculated_kcal` a partir de las porciones cuantificadas. Las porciones libres quedan sin cantidad y se excluyen de la suma. `kcal` usa el valor declarado cuando existe y `kcal_source` indica su origen. `calculation_incomplete` en una comida señala que el cálculo a partir de porciones está pendiente o es un subtotal. `day.kcal` suma las cifras elegidas y `day.calculated_kcal` suma los cálculos por porciones. Los indicadores `day.calculation_incomplete` y `day.calculated_kcal_incomplete` señalan si esas sumas son parciales. El objetivo diario del PDF queda en `plan`. Si solo hay objetivos para distintos tipos de día, se guardan por tipo y se usan sus extremos para devolver el rango de ingresos.
 
-Tras iniciar el servidor y actualizar las herramientas del plugin, adjunta el PDF en ChatGPT y pide «Revisa este plan y muestra su vista previa». Confirma en un segundo mensaje si quieres guardarla y aprueba la acción de escritura que ChatGPT muestre. Mantén activa la confirmación de esta herramienta. Luego puedes pedir un almuerzo con las porciones del plan y el origen de sus kcal. [Actualizar herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata) · [Confirmaciones en servidores MCP personalizados](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+Tras iniciar el servidor y actualizar las herramientas del plugin, adjunta el PDF en ChatGPT y pide «Revisa este plan y muestra su vista previa». Confirma en un segundo mensaje si quieres guardarla y aprueba la acción de escritura que ChatGPT muestre. Mantén activa la confirmación de esta herramienta. Luego puedes pedir un almuerzo con las porciones del plan y el origen de sus kcal. [Actualizar herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata) y [Confirmaciones en servidores MCP personalizados](https://developers.openai.com/api/docs/guides/custom-mcp-server)
 
 La prueba usa el PDF ficticio de dos páginas en `tests/fixtures/plan_ficticio.pdf`, una descarga simulada y una base SQLite temporal. Para ejecutarla, usa `python -m unittest discover -s tests -p 'test_meal_plan_pdf.py'` con Poppler instalado.
 
 ## Banco de recetas
 
-- `preview_recipe` reúne una lista de ingredientes de ambos bancos y calcula los nutrientes por receta y por ración. ChatGPT propone el nombre y los pasos de preparación según lo que pidas. Cada ingrediente usa el `id` de `search_portion_bank` como `portion_id` o el `product_id` de `search_products`.
+- `preview_recipe` reúne una lista de ingredientes de ambos bancos y calcula los nutrientes por receta y por ración. El asistente propone el nombre y los pasos de preparación según lo que pidas. Cada ingrediente usa el `id` de `search_portion_bank` como `portion_id` o el `product_id` de `search_products`.
 - Para alimentos de la guía, indica `portion`, `g` o `ml`. Si la guía distingue dos pesos en la misma unidad, indica `raw` o `cooked`. Para productos, indica `serving`, `g` o `ml`. Usa `panel_id` cuando la etiqueta tenga varias preparaciones.
 - `save_recipe` usa el mismo borrador y su `preview_sha256`. Requiere que pidas guardarlo. Una segunda llamada con el mismo borrador devuelve la receta existente. Si cambian sus datos, la herramienta pide una nueva vista previa.
 - `search_recipes` localiza recetas guardadas por nombre. `get_recipe` devuelve los pasos y las cantidades y permite ajustarlas a otro número de raciones con `servings`. La receta guardada conserva los valores de la guía o de la etiqueta usados al guardarla.
@@ -137,7 +139,11 @@ La receta distingue los nutrientes estimados y los subtotales. Cuando falta un v
 
 Puedes pedir «Genera un tazón de banano con este yogur de mi banco para dos personas. Muestra cantidades y kcal por ración». Si quieres conservarlo, pide guardar ese borrador. Después podrás pedir «Busca mi tazón de banano y escálalo para cuatro personas».
 
-## Conectar a ChatGPT con Secure MCP Tunnel
+## Conectar un asistente
+
+El servidor escucha en `http://127.0.0.1:8000/mcp`, sin autenticación. Un cliente MCP con Streamable HTTP que corra en la misma máquina puede usar esa dirección. Un asistente en la nube necesita un túnel o una dirección HTTPS. Protege el acceso antes de publicarla, porque cualquiera que la conozca podría leer y modificar tus datos.
+
+### ChatGPT con Secure MCP Tunnel
 
 1. En un espacio de trabajo compatible, verifica que tienes permiso para crear plugins con MCP. Crea un túnel en la organización de OpenAI Platform y asócialo al espacio de trabajo de ChatGPT. Crear el túnel requiere `Tunnels Read` y `Manage`. Ejecutar el cliente y seleccionar el túnel requiere `Tunnels Read` y `Use`. [Configuración de túneles](https://platform.openai.com/settings/organization/tunnels)
 2. Descarga `tunnel-client` para tu sistema y ponlo en el `PATH`. Ejecútalo en la misma máquina que Uvicorn. Necesitas una clave de runtime con permisos para usar el túnel. La clave autentica al cliente del túnel ante OpenAI. El servidor MCP local funciona sin autenticación. [Descargas de tunnel-client](https://github.com/openai/tunnel-client/releases/latest)
@@ -159,7 +165,7 @@ Puedes pedir «Genera un tazón de banano con este yogur de mi banco para dos pe
 
 La prueba de punta a punta con ChatGPT web envió `['Pitahaya', 'Maracuyá', 'Guanábana']` a través del túnel. Una consulta independiente a `GET /fruits` devolvió HTTP 200 y confirmó la misma lista con `success: true` y `count: 3`.
 
-### Si ChatGPT devuelve HTTP 429 al conectar
+#### Si ChatGPT devuelve HTTP 429 al conectar
 
 Si aparece `MCP SSE probe returned 429`, comprueba primero que la clave de runtime de `CONTROL_PLANE_API_KEY` siga vigente y tenga permisos `Tunnels Read` y `Tunnels Use` en la organización del túnel. El código 429 por sí solo no identifica la causa. [Claves de OpenAI Platform](https://platform.openai.com/settings/organization/api-keys)
 
