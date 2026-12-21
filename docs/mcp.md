@@ -20,6 +20,15 @@ Después de actualizar el servidor, refresca las herramientas en tu asistente
 para descubrir la guía. En ChatGPT, sigue los pasos para
 [actualizar las herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata).
 
+## Compatibilidad
+
+Las herramientas usan MCP estándar por Streamable HTTP y las tarjetas siguen MCP
+Apps. Los adjuntos dependen hoy de ChatGPT: las herramientas que reciben una foto
+o un PDF declaran `openai/fileParams` y solo descargan archivos de los dominios de
+ChatGPT. Para aceptar adjuntos de otro asistente hay que agregar su forma de
+entregar archivos en `product_bank/label_image.py`, `product_bank/review.py` y
+`meal_plans/pdf_import.py`.
+
 ## Porciones e intercambios
 
 | Herramienta | Uso | Ejemplo en el chat |
