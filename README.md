@@ -14,6 +14,15 @@ Tienes 355 kcal para la merienda y solo quieres yogurt griego con frutas. Escrí
 
 Puedes pedir una receta que ya guardaste o una idea nueva. Si algo no te convence, pide otra fruta, más proteína o una versión para dos personas. Tú eliges y tu asistente se encarga de proponer.
 
+## Por qué usarlo
+
+- **Decides más rápido.** Preguntas y recibes opciones con cantidades, sin buscar cada alimento por separado.
+- **Tienes todo en un lugar.** Tu plan, tus productos y tus recetas están disponibles desde la misma conversación.
+- **Comes lo que te gusta.** Las ideas pueden partir de lo que se te antoja y de lo que tienes en casa.
+- **Usas datos de tus productos.** Las cuentas salen de la etiqueta que registraste y de tu guía de porciones.
+- **Tus datos no dependen de un asistente.** Tu plan y tus bancos se guardan aparte, para que puedas usarlos con otra IA compatible más adelante.
+- **Tú tienes la última palabra.** Revisas los planes, las etiquetas y las recetas antes de guardarlos.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
