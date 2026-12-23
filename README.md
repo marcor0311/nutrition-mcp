@@ -23,6 +23,10 @@ Puedes pedir una receta que ya guardaste o una idea nueva. Si algo no te convenc
 - **Tus datos no dependen de un asistente.** Tu plan y tus bancos se guardan aparte, para que puedas usarlos con otra IA compatible más adelante.
 - **Tú tienes la última palabra.** Revisas los planes, las etiquetas y las recetas antes de guardarlos.
 
+## Todo lo que necesita para ayudarte
+
+![Cuatro piezas: tu plan, el banco de porciones, el banco de productos y el banco de recetas](docs/images/bancos.png)
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
