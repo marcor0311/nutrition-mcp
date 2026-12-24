@@ -31,6 +31,10 @@ Puedes pedir una receta que ya guardaste o una idea nueva. Si algo no te convenc
 
 Adjunta el PDF que te dio tu nutricionista. Revisa los horarios, las porciones y las calorías, y guárdalo cuando esté correcto. Después puedes preguntar «¿qué me toca en el almuerzo?» sin volver a abrir el documento.
 
+### Banco de porciones
+
+Consulta 195 alimentos con sus medidas y equivalencias. Sirve para saber cuánto es una porción y qué puedes cambiar por otra cosa cuando te falta un ingrediente.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
