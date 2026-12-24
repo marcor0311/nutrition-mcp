@@ -27,6 +27,10 @@ Puedes pedir una receta que ya guardaste o una idea nueva. Si algo no te convenc
 
 ![Cuatro piezas: tu plan, el banco de porciones, el banco de productos y el banco de recetas](docs/images/bancos.png)
 
+### Tu plan de alimentación
+
+Adjunta el PDF que te dio tu nutricionista. Revisa los horarios, las porciones y las calorías, y guárdalo cuando esté correcto. Después puedes preguntar «¿qué me toca en el almuerzo?» sin volver a abrir el documento.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
