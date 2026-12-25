@@ -43,6 +43,10 @@ Guarda lo que consumes de verdad: tu yogurt, tu cereal, tu pan. Sube una foto de
   <img src="docs/images/revisar-etiqueta.png" width="560" alt="Tarjeta con los datos de un yogurt griego y los botones Aprobar, Corregir y Cancelar">
 </p>
 
+### Banco de recetas
+
+Guarda las comidas que quieres repetir, con sus ingredientes, pasos y calorías estimadas. Cuando cocines para más personas, pide que ajuste las cantidades.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
