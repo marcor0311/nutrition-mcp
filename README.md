@@ -35,6 +35,14 @@ Adjunta el PDF que te dio tu nutricionista. Revisa los horarios, las porciones y
 
 Consulta 195 alimentos con sus medidas y equivalencias. Sirve para saber cuánto es una porción y qué puedes cambiar por otra cosa cuando te falta un ingrediente.
 
+### Banco de productos
+
+Guarda lo que consumes de verdad: tu yogurt, tu cereal, tu pan. Sube una foto de la etiqueta, compara los datos en una tarjeta y pulsa **Aprobar**. Si hay un error, lo corriges ahí mismo.
+
+<p align="center">
+  <img src="docs/images/revisar-etiqueta.png" width="560" alt="Tarjeta con los datos de un yogurt griego y los botones Aprobar, Corregir y Cancelar">
+</p>
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
