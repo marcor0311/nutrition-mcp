@@ -47,6 +47,13 @@ Guarda lo que consumes de verdad: tu yogurt, tu cereal, tu pan. Sube una foto de
 
 Guarda las comidas que quieres repetir, con sus ingredientes, pasos y calorías estimadas. Cuando cocines para más personas, pide que ajuste las cantidades.
 
+## Así se usa
+
+1. **Trae tu plan.** Adjunta el PDF, revísalo y guárdalo.
+2. **Agrega tus productos.** Sube las etiquetas de lo que consumes con frecuencia.
+3. **Pide una comida.** Di cuánto te toca o qué se te antoja.
+4. **Guarda tus favoritas.** La próxima vez las tendrás a mano.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
