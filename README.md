@@ -54,6 +54,15 @@ Guarda las comidas que quieres repetir, con sus ingredientes, pasos y calorías 
 3. **Pide una comida.** Di cuánto te toca o qué se te antoja.
 4. **Guarda tus favoritas.** La próxima vez las tendrás a mano.
 
+### Prueba con estas frases
+
+- «Guarda este plan de alimentación.»
+- «Registra la etiqueta de este yogurt.»
+- «¿Qué me toca en la merienda?»
+- «Tengo 355 kcal y quiero yogurt griego con frutas. Muéstrame recetas mías y una idea nueva.»
+- «Cambia el banano por otra fruta.»
+- «Guarda esta receta y ajústala para dos personas.»
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
