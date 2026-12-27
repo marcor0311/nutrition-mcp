@@ -63,6 +63,12 @@ Guarda las comidas que quieres repetir, con sus ingredientes, pasos y calorías 
 - «Cambia el banano por otra fruta.»
 - «Guarda esta receta y ajústala para dos personas.»
 
+¿No sabes por dónde empezar? Pregunta «¿Qué puede hacer Nutrition MCP?» y se abre una guía dentro del chat.
+
+<p align="center">
+  <img src="docs/images/guia.png" width="560" alt="Guía de Nutrition MCP con buscador y categorías de porciones, productos, planes y recetas">
+</p>
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
