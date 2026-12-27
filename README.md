@@ -69,6 +69,17 @@ Guarda las comidas que quieres repetir, con sus ingredientes, pasos y calorías 
   <img src="docs/images/guia.png" width="560" alt="Guía de Nutrition MCP con buscador y categorías de porciones, productos, planes y recetas">
 </p>
 
+## Lo que viene
+
+Estas funciones todavía no están disponibles:
+
+- **Más asistentes de IA**, para adjuntar tus fotos y tus planes desde el que prefieras.
+- **Preferencias guardadas**, para recordar lo que te gusta, lo que evitas y tus alergias.
+- **Recetas según tu meta**, para encontrar las guardadas por calorías, tiempo de comida o ingrediente.
+- **Registro diario**, para anotar lo que comiste y ver cuánto te queda.
+- **Edición de tus bancos**, para actualizar o borrar planes, productos y recetas.
+- **Cuentas personales**, para que cada persona tenga su información por separado.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
