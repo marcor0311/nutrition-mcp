@@ -84,6 +84,10 @@ Estas funciones todavía no están disponibles:
 
 Nutrition MCP está en una etapa inicial, pensada para una sola persona, y por ahora requiere instalarlo en tu computadora. Tus bancos se guardan ahí, y el asistente que uses recibe lo que adjuntas y los datos que consulta para responderte.
 
+Está diseñado para asistentes compatibles con MCP, el estándar que les permite usar herramientas externas. Hoy la conexión probada es con ChatGPT, y es la única desde la que puedes adjuntar fotos y PDF.
+
+Las calorías son aproximadas. Nutrition MCP te ayuda a seguir tu plan y no sustituye a tu nutricionista. Si tienes una alergia o una condición médica, revisa siempre los ingredientes.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
