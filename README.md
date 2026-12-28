@@ -80,6 +80,10 @@ Estas funciones todavía no están disponibles:
 - **Edición de tus bancos**, para actualizar o borrar planes, productos y recetas.
 - **Cuentas personales**, para que cada persona tenga su información por separado.
 
+## Antes de empezar
+
+Nutrition MCP está en una etapa inicial, pensada para una sola persona, y por ahora requiere instalarlo en tu computadora. Tus bancos se guardan ahí, y el asistente que uses recibe lo que adjuntas y los datos que consulta para responderte.
+
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
 <sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
