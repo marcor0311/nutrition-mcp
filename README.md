@@ -4,13 +4,15 @@
 
 **Lleva tu nutrición en el mismo chat donde ya hablas con tu asistente de IA.**
 
-Nutrition MCP conecta tu asistente de IA con tu plan de alimentación, los productos que compras y tus recetas. Le cuentas qué se te antoja y te ayuda a convertirlo en una comida que se acerque a tu plan.
+Nutrition MCP conecta tu asistente de IA con tu plan de alimentación, los productos que compras y tus recetas. Le cuentas qué se te antoja y te ayuda a convertirlo en una comida que cumpla con tu plan.
 
 ## «¿Qué meriendo hoy?»
 
 Tienes 355 kcal para la merienda y solo quieres yogurt griego con frutas. Escríbelo así, con tus palabras.
 
-![Ejemplo de una petición de merienda de 355 kcal con tres opciones de yogurt y frutas de 360 kcal cada una](docs/images/merienda.png)
+![Ejemplo de una petición de merienda de 355 kcal con tres opciones de yogurt y frutas de 355 kcal cada una, con los gramos y las calorías de cada ingrediente](docs/images/merienda.png)
+
+Si tu meta es 355, cada opción da 355. Nutrition MCP ajusta los gramos hasta llegar a ese número y te muestra cuánto aporta cada ingrediente.
 
 Puedes pedir una receta que ya guardaste o una idea nueva. Si algo no te convence, pide otra fruta, más proteína o una versión para dos personas. Tú eliges y tu asistente se encarga de proponer.
 
@@ -19,7 +21,8 @@ Puedes pedir una receta que ya guardaste o una idea nueva. Si algo no te convenc
 - **Decides más rápido.** Preguntas y recibes opciones con cantidades, sin buscar cada alimento por separado.
 - **Tienes todo en un lugar.** Tu plan, tus productos y tus recetas están disponibles desde la misma conversación.
 - **Comes lo que te gusta.** Las ideas pueden partir de lo que se te antoja y de lo que tienes en casa.
-- **Usas datos de tus productos.** Las cuentas salen de la etiqueta que registraste y de tu guía de porciones.
+- **Sabes de dónde sale cada número.** Nutrition MCP hace las cuentas con la etiqueta que registraste y tu guía de porciones. Puedes pedir el detalle de cada ingrediente.
+- **Pesas y sirves.** Las cantidades vienen en gramos, y los líquidos como la leche en mililitros.
 - **Tus datos no dependen de un asistente.** Tu plan y tus bancos se guardan aparte, para que puedas usarlos con otra IA compatible más adelante.
 - **Tú tienes la última palabra.** Revisas los planes, las etiquetas y las recetas antes de guardarlos.
 
@@ -86,7 +89,7 @@ Nutrition MCP está en una etapa inicial, pensada para una sola persona, y por a
 
 Está diseñado para asistentes compatibles con MCP, el estándar que les permite usar herramientas externas. Hoy la conexión probada es con ChatGPT, y es la única desde la que puedes adjuntar fotos y PDF.
 
-Las calorías son aproximadas. Nutrition MCP te ayuda a seguir tu plan y no sustituye a tu nutricionista. Si tienes una alergia o una condición médica, revisa siempre los ingredientes.
+Las calorías de la guía y de las etiquetas son valores de referencia, así que lo que comes puede variar un poco. Algunos alimentos, como los vegetales, no traen peso en la guía y se muestran en porciones. Nutrition MCP te ayuda a seguir tu plan y no sustituye a tu nutricionista. Si tienes una alergia o una condición médica, revisa siempre los ingredientes.
 
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
