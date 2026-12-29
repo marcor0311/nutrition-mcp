@@ -46,7 +46,7 @@ def prepare_product_label(photo: LabelPhoto, label: ProductLabel) -> CallToolRes
     url = urlsplit(photo["download_url"])
     file_id = photo["file_id"].strip()
     if url.scheme != "https" or not url.hostname or not file_id:
-        raise ValueError("Adjunta una foto de la etiqueta desde ChatGPT")
+        raise ValueError("Adjunta una foto de la etiqueta en el chat")
     if photo.get("mime_type") and not photo["mime_type"].lower().startswith("image/"):
         raise ValueError("El archivo debe ser una imagen")
 

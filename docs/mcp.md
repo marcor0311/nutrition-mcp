@@ -1,12 +1,12 @@
 # Herramientas de Nutrition MCP
 
-Selecciona **Nutrition MCP** en ChatGPT y describe la consulta en lenguaje natural.
+Selecciona **Nutrition MCP** en tu asistente y describe la consulta en lenguaje natural.
 Adjunta la foto o el PDF en el mismo mensaje cuando corresponda. Revisa la vista
 previa y confirma explícitamente si quieres guardar un plan, una etiqueta o una
-receta. ChatGPT conserva los identificadores y las huellas de la vista previa
+receta. El asistente conserva los identificadores y las huellas de la vista previa
 para completar el guardado.
 
-## Ayuda en ChatGPT
+## Ayuda en el chat
 
 Pide «¿Qué puede hacer Nutrition MCP? Muéstrame la guía». La herramienta de
 solo lectura `get_nutrition_help` devuelve todas las capacidades registradas,
@@ -16,19 +16,29 @@ En clientes compatibles con MCP Apps, la ayuda se muestra como una tarjeta
 interactiva dentro del chat. Puedes buscar por nombre o función, filtrar por
 categoría y abrir una herramienta para ver su ejemplo. La misma información
 está disponible como resultado de la herramienta para clientes de texto.
-Después de actualizar el servidor, refresca las herramientas del plugin para
-descubrir la guía. [Actualizar herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata) · [MCP Apps en ChatGPT](https://developers.openai.com/plugins/build/chatgpt-ui)
+Después de actualizar el servidor, refresca las herramientas en tu asistente
+para descubrir la guía. En ChatGPT, sigue los pasos para
+[actualizar las herramientas del plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata).
+
+## Compatibilidad
+
+Las herramientas usan MCP estándar por Streamable HTTP y las tarjetas siguen MCP
+Apps. Los adjuntos dependen hoy de ChatGPT: las herramientas que reciben una foto
+o un PDF declaran `openai/fileParams` y solo descargan archivos de los dominios de
+ChatGPT. Para aceptar adjuntos de otro asistente hay que agregar su forma de
+entregar archivos en `product_bank/label_image.py`, `product_bank/review.py` y
+`meal_plans/pdf_import.py`.
 
 ## Porciones e intercambios
 
-| Herramienta | Uso | Ejemplo en ChatGPT |
+| Herramienta | Uso | Ejemplo en el chat |
 | --- | --- | --- |
 | `search_portion_bank` | Busca alimentos por nombre o grupo y devuelve medidas de la guía. | «¿Cuánto pesa una porción de pechuga de pollo en crudo y cocida?» |
 | `get_portion_exchange_graph` | Consulta equivalencias aproximadas y la diferencia en kcal de cada intercambio. | «¿Qué intercambios permite la guía para una porción de carbohidrato?» |
 
 ## Productos y etiquetas
 
-| Herramienta | Uso | Ejemplo en ChatGPT |
+| Herramienta | Uso | Ejemplo en el chat |
 | --- | --- | --- |
 | `search_products` | Busca productos guardados por nombre, marca, presentación o código de barras. | «Busca los yogures que tengo registrados». |
 | `get_product_nutrition` | Consulta una etiqueta guardada o calcula nutrientes para `g`, `ml` o `serving`. | «Según la etiqueta de mi yogur, ¿cuántas kcal hay en 85 g?» |
@@ -40,7 +50,7 @@ La tarjeta usa `review_product_label` para consultar, aprobar o cancelar el borr
 
 ## Planes PDF
 
-| Herramienta | Uso | Ejemplo en ChatGPT |
+| Herramienta | Uso | Ejemplo en el chat |
 | --- | --- | --- |
 | `read_meal_plan_pdf` | Lee el adjunto y prepara una vista previa. Estructura las tablas del formato admitido y señala lo que requiere revisión. | «Revisa este PDF y muéstrame horarios, porciones, kcal y dudas». |
 | `import_meal_plan_pdf` | Guarda la vista previa confirmada con el mismo PDF, su SHA-256, el número de plan y el token de confirmación. | Después de revisar, «Sí, guarda la vista previa de este plan». |
@@ -48,7 +58,7 @@ La tarjeta usa `review_product_label` para consultar, aprobar o cancelar el borr
 
 ## Recetas
 
-| Herramienta | Uso | Ejemplo en ChatGPT |
+| Herramienta | Uso | Ejemplo en el chat |
 | --- | --- | --- |
 | `preview_recipe` | Combina alimentos de la guía y productos registrados para calcular un borrador por receta y por ración. | «Arma un tazón de banano con el yogur de mi banco para dos personas». |
 | `save_recipe` | Guarda el borrador revisado con su huella y tu solicitud explícita. | Después de revisar, «Guarda ese tazón en mi banco de recetas». |
@@ -57,7 +67,7 @@ La tarjeta usa `review_product_label` para consultar, aprobar o cancelar el borr
 
 ## Diagnóstico
 
-| Herramienta | Uso | Ejemplo en ChatGPT |
+| Herramienta | Uso | Ejemplo en el chat |
 | --- | --- | --- |
 | `receive_fruits` | Comprueba la conexión enviando una lista de frutas. Reemplaza la última lista en memoria. | «Prueba la conexión con las frutas kiwi y mango». |
 
@@ -71,4 +81,4 @@ La tarjeta usa `review_product_label` para consultar, aprobar o cancelar el borr
 | `GET /docs`, `GET /redoc`, `GET /openapi.json` | Exponen la documentación HTTP de FastAPI. El esquema de cada herramienta MCP se obtiene con `tools/list`. |
 
 Para instalar el servidor, usar MCP Inspector o diagnosticar el túnel, consulta
-el [README del proyecto](../README.md).
+la [guía de instalación](instalacion.md).
