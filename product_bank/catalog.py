@@ -2,10 +2,7 @@ import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
-from typing import Annotated, Any, Literal
-from urllib.parse import urlsplit
-
-from pydantic import Field
+from typing import Any
 
 from portion_bank.catalog import database_path, normalize_search_key, open_catalog_readonly
 
@@ -49,7 +46,7 @@ def _store_label(
     file_name: str | None,
     source_sha256: str | None = None,
 ) -> tuple[int, bool]:
-    db.execute("BEGIN IMMEDIATE")
+    """Guarda la etiqueta dentro de la transacción abierta por quien llama."""
     existing = db.execute(
         """
         SELECT l.id, p.name, p.brand, p.presentation, p.barcode, p.net_amount, p.net_unit
@@ -157,48 +154,12 @@ def _get_label(db: sqlite3.Connection, label_id: int) -> dict[str, Any]:
     return label
 
 
-def import_product_label(
-    photo: LabelPhoto,
-    label: ProductLabel,
-    user_requested_registration: Annotated[
-        Literal[True],
-        Field(description="Solo true si la persona pidió explícitamente registrar la nueva etiqueta e indicó el producto."),
-    ],
-) -> dict[str, Any]:
-    """Guarda una etiqueta nutricional nueva cuando la persona lo pide explícitamente.
-
-    Llama a esta herramienta solo cuando la persona pide registrar la etiqueta,
-    identifica el producto y adjunta la foto. Copia el nombre indicado por la
-    persona a label.name. Leer la foto, preparar una receta, registrar consumo
-    o calcular nutrientes son tareas de consulta y no autorizan el registro.
-
-    Transcribe una entrada por nutriente y columna visible. Usa el tamaño de
-    ración impreso para la base por porción. Conserva unidades, %VD y
-    calificadores como <. Omite lo que no esté visible y enumera lo ilegible en
-    unreadable_fields. Si faltan el nombre, la foto o los valores legibles, pide
-    la información faltante antes de llamar a esta herramienta.
-
-    Devuelve la etiqueta guardada para mostrar qué se leyó. Repetir el mismo
-    archivo devuelve el registro anterior.
-    """
-    if user_requested_registration is not True:
-        raise ValueError("La persona debe pedir explícitamente registrar la etiqueta")
-
-    url = urlsplit(photo["download_url"])
-    file_id = photo["file_id"].strip()
-    if url.scheme != "https" or not url.hostname or not file_id:
-        raise ValueError("Adjunta una foto de la etiqueta desde ChatGPT")
-    if photo.get("mime_type") and not photo["mime_type"].lower().startswith("image/"):
-        raise ValueError("El archivo debe ser una imagen")
-
-    return register_product_label(photo, label)
-
-
 def register_product_label(
     photo: LabelPhoto, label: ProductLabel, source_sha256: str | None = None
 ) -> dict[str, Any]:
     with closing(sqlite3.connect(database_path())) as db, db:
         db.execute("PRAGMA foreign_keys = ON")
+        db.execute("BEGIN IMMEDIATE")
         label_id, created = _store_label(db, label, photo["file_id"].strip(), photo.get("file_name"), source_sha256)
     with closing(open_catalog_readonly()) as db:
         return {"created": created, "label": _get_label(db, label_id)}

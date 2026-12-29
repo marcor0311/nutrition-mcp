@@ -27,9 +27,9 @@ GROUPS = (
         ToolExample("register_scanned_product_label", "Guardar una etiqueta escaneada",
                     "Sí, registra esta lectura como [nombre del producto].",
                     "Confirma la lectura después de revisarla e indica el nombre del producto."),
-        ToolExample("import_product_label", "Guardar una etiqueta transcrita",
-                    "Registra la etiqueta corregida que acabo de revisar para [nombre del producto].",
-                    "Pide el registro explícitamente e identifica el producto con su foto adjunta."),
+        ToolExample("prepare_product_label", "Revisar y aprobar una etiqueta",
+                    "Registra la etiqueta de esta foto como [nombre del producto].",
+                    "Compara la tarjeta con la foto, corrige lo necesario y pulsa Aprobar."),
     )),
     ("plans", "Planes PDF", (
         ToolExample("read_meal_plan_pdf", "Revisar un plan PDF",
@@ -107,7 +107,12 @@ def _describe_tool(tool: Tool, example: ToolExample) -> HelpTool:
     }
 
 
+def _is_model_visible(tool: Tool) -> bool:
+    return "model" in (tool.meta or {}).get("ui", {}).get("visibility", ["model"])
+
+
 def build_help_guide(tools: list[Tool]) -> HelpGuide:
+    tools = [tool for tool in tools if _is_model_visible(tool)]
     by_name = {tool.name: tool for tool in tools}
     groups: list[HelpGroup] = []
     for group_id, title, examples in GROUPS:

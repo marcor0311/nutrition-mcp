@@ -49,7 +49,7 @@ class RecipeBankMCPTests(TestCase):
         return result["structuredContent"]
 
     def register_yogurt(self, *, file_id="yogurt-v1", kcal=120):
-        return self.tool("import_product_label", {
+        draft = self.rpc("tools/call", {"name": "prepare_product_label", "arguments": {
             "photo": {"download_url": "https://example.com/label.jpg", "file_id": file_id},
             "label": {
                 "name": "Yogur griego de prueba",
@@ -66,7 +66,11 @@ class RecipeBankMCPTests(TestCase):
                     ],
                 }],
             },
-            "user_requested_registration": True,
+        }})
+        return self.tool("review_product_label", {
+            "draft_id": draft["_meta"]["draft_id"],
+            "action": "approve",
+            "label": draft["structuredContent"]["label"],
         })["label"]
 
     def draft_bowl(self):
