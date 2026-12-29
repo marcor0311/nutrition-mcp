@@ -1,4 +1,4 @@
-![Foto de un tazón de yogurt con fresas, frambuesas y arándanos junto al texto: Tu plan de alimentación, convertido en comida real](docs/images/portada.jpg)
+![Una persona desayuna en casa un tazón con yogurt, fresas, frambuesas y arándanos. Texto: Nutrition MCP, tu plan de alimentación, convertido en comida real](docs/images/portada.jpg)
 
 # Nutrition MCP
 
@@ -90,4 +90,4 @@ Las calorías son aproximadas. Nutrition MCP te ayuda a seguir tu plan y no sust
 
 **[Instalar Nutrition MCP](docs/instalacion.md)** o consulta la [referencia de herramientas](docs/mcp.md).
 
-<sub>Foto de portada: [Wesual Click en Unsplash](https://unsplash.com/photos/LymX5D2sSWM).</sub>
+<sub>Foto de portada: [Annemarie Grudën en Unsplash](https://unsplash.com/photos/fsGGEr8ZFno).</sub>
