@@ -239,6 +239,7 @@ def _scale_label(
         "unit": unit,
         "panel_id": panel["panel_id"],
         "basis": panel["basis"],
+        "basis_amount": basis_amount,
         "preparation": panel["preparation"],
         "energy_kcal": energy["amount"] if energy else None,
         "energy_qualifier": energy["qualifier"] if energy else None,

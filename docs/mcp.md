@@ -60,10 +60,35 @@ La tarjeta usa `review_product_label` para consultar, aprobar o cancelar el borr
 
 | Herramienta | Uso | Ejemplo en el chat |
 | --- | --- | --- |
-| `preview_recipe` | Combina alimentos de la guía y productos registrados para calcular un borrador por receta y por ración. | «Arma un tazón de banano con el yogur de mi banco para dos personas». |
+| `preview_recipe` | Combina alimentos de la guía y productos registrados para calcular un borrador en g y ml. Con `target_kcal_per_serving` ajusta las cantidades hasta dar esa meta. | «Tengo 355 kcal para la merienda. Arma un yogur griego con frutas». |
 | `save_recipe` | Guarda el borrador revisado con su huella y tu solicitud explícita. | Después de revisar, «Guarda ese tazón en mi banco de recetas». |
 | `search_recipes` | Busca recetas guardadas por nombre. | «Busca mi receta de tazón de banano». |
 | `get_recipe` | Consulta la receta guardada y permite ajustar sus cantidades a otro número de raciones. | «Muéstrame el tazón guardado para cuatro personas». |
+
+### Cómo se calculan las kcal
+
+El servidor hace el cálculo. El asistente elige los ingredientes y muestra el resultado.
+`preview_recipe`, `save_recipe` y `get_recipe` devuelven JSON con un esquema declarado:
+
+| Campo | Contenido |
+| --- | --- |
+| `ingredients[].reference` | Página de la guía, o etiqueta y panel del producto. |
+| `ingredients[].calculation` | Dato de la fuente, cantidad usada y operación, por ejemplo `120 kcal ÷ 170 g × 333 g = 235.06 kcal`. |
+| `energy_check` | Suma de esas operaciones, kcal enteras por ración e ingredientes sin contar en `not_counted`. |
+
+Si la cuenta de un ingrediente no coincide con su fuente, o la suma no coincide con el
+total, la herramienta devuelve un error. Los mismos datos producen siempre el mismo
+resultado y el mismo `preview_sha256`.
+
+Los sólidos se devuelven en `g` y los líquidos en `ml`. La guía pesa la leche, la leche
+de coco y los aceites en gramos, así que se convierten según su medida casera: 1 taza =
+250 ml, 1 cucharada = 15 ml y 1 cucharadita = 5 ml. Los alimentos sin peso en la guía,
+como los vegetales, quedan en `portion`.
+
+La meta se cumple en kcal enteras. Los ingredientes enviados en porciones se mantienen y
+se ajustan los enviados en `g` o `ml`, con gramos enteros cuando es posible. Si la receta
+necesita menos de la mitad o más del doble de esas cantidades, o falta un valor de kcal,
+la herramienta pide cambiarla.
 
 ## Diagnóstico
 
