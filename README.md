@@ -12,7 +12,7 @@ Di cuántas kcal tienes y qué se te antoja. Si tu meta es 355, cada opción da 
 
 ## Todo en un lugar
 
-![Cuatro piezas: tu plan, el banco de porciones, el banco de productos y el banco de recetas](docs/images/bancos.png)
+![Tu plan, lo que te toca hoy. Tus porciones, cuánto servirte. Tu despensa, lo que compras. Tus recetas, lo que quieres repetir](docs/images/bancos.png)
 
 ## Sube una etiqueta y apruébala
 
