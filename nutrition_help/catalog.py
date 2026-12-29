@@ -42,7 +42,7 @@ GROUPS = (
     )),
     ("recipes", "Recetas", (
         ToolExample("preview_recipe", "Armar un borrador de receta",
-                    "Arma un tazón de banano con el yogur de mi banco para dos personas."),
+                    "Tengo 355 kcal para la merienda. Arma un yogur griego con frutas."),
         ToolExample("save_recipe", "Guardar un borrador de receta",
                     "Guarda este tazón en mi banco de recetas.",
                     "Pide guardar el borrador que acabas de revisar."),
